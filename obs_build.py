@@ -326,7 +326,7 @@ secoes.append(bloco(
          "a data de emissão é a validade menos 24 meses, e o script confere essa premissa antes "
          "de usar. Cada barra conta <strong>emissões</strong>: primeiro cadastro e renovação "
          f"entram juntos. A série começa em {rotulo_mes(serie[0]['mes'])} porque o arquivo lista "
-         "apenas cadastro vigente, então mês mais antigo que isso apareceria vazio por construção, "
+         "quase só cadastro vigente, então mês mais antigo que isso apareceria vazio por construção, "
          f"não por falta de mercado. O gráfico vai até o último mês fechado: "
          f"{rotulo_mes(mes_parcial['mes'])} tem {num(mes_parcial['novos'])} emissões em "
          f"{mes_parcial['dias']} dias, ritmo de {num(round(ritmo))} por dia, e entra só na tabela "
@@ -804,7 +804,7 @@ descricao = (f"O Brasil tem {num(T)} drones cadastrados na ANAC (base de {_data}
 
 RESPOSTA = (f"<strong>O Brasil tem {num(T)} drones cadastrados na ANAC</strong>, na base de {_data}. "
             f"{num(_pf)} estão em nome de pessoa física e {num(_pj)} em nome de {num(_emp)} empresas. "
-            f"{_mov} O número conta só cadastro vigente, então drone sem registro não entra.")
+            f"{_mov} O número é o total de registros no arquivo da ANAC, incluídos {num(RES['vencidos'])} vencidos que ainda constam nele. Drone sem registro não entra.")
 
 # 21/11/2026 (v2, pedido dele: "grafico animado alto padrao, padrao ouro da ciencia de dados" e o
 # "buraco branco" do desktop): grafico de abertura na coluna da direita, abaixo do numero.
@@ -1589,7 +1589,7 @@ html = f"""<!DOCTYPE html>
    <li><strong>Frota não é mercado.</strong> Shows de drone de luz registram mais de mil
     aeronaves em um único CNPJ. Onde isso distorce a leitura, a métrica principal é o número de
     empresas e a frota aparece à parte, também sem os ramos de espetáculo.</li>
-   <li><strong>Recorte da série.</strong> O arquivo lista apenas cadastro vigente. Como a
+   <li><strong>Recorte da série.</strong> O arquivo lista quase só cadastro vigente. Como a
     validade é de 24 meses, qualquer mês anterior a {rotulo_mes(serie[0]['mes'])} contém só os
     {num(RES['vencidos'])} vencidos que ainda não saíram do arquivo. Publicar esse trecho
     sugeriria que o mercado nasceu em 2024, então a série começa onde a janela é completa.</li>

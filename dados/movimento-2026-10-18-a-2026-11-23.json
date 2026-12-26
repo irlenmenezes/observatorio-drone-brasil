@@ -1,0 +1,30 @@
+{
+ "base_anterior": "2026-10-18",
+ "base_atual": "2026-11-23",
+ "dias": 36,
+ "janela_alvo_dias": 30,
+ "janela_ajustada": true,
+ "linhas_anterior": 190063,
+ "linhas_atual": 194478,
+ "codigos_anterior": 189994,
+ "codigos_atual": 194407,
+ "saldo": 4413,
+ "codigos_novos": 9467,
+ "recadastros_mesma_serie": 558,
+ "recadastros_mesmo_dono": 347,
+ "aeronaves_novas": 8909,
+ "renovacoes": 2427,
+ "saidas": 5054,
+ "saidas_ja_vencidas": 3932,
+ "saidas_antes_do_prazo": 1122,
+ "novos_por_dia": 263.0,
+ "renovacoes_por_dia": 67.4,
+ "novos_pf": 7872,
+ "novos_por_peso": {
+  "Acima de 25 kg": 923,
+  "250 g a 2 kg": 4110,
+  "Ate 250 g": 4130,
+  "2 a 25 kg": 304
+ },
+ "metodo": "Comparacao pelo CODIGO_AERONAVE entre dois snapshots do arquivo SISANT. Codigo novo = ausente na base anterior. Renovacao = mesmo codigo com DATA_VALIDADE diferente. Saida = codigo presente antes e ausente agora (vencido, cancelado ou transferido; o arquivo nao diz qual). Recadastro = codigo novo cujo NUMERO_SERIE e o mesmo de um codigo que saiu. Codigos repetidos no arquivo contam uma vez."
+}

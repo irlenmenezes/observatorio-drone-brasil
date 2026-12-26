@@ -3,6 +3,10 @@
 A versão sobe quando muda uma regra de contagem, normalização ou recorte. Base nova não muda a versão.
 Releases com um quarto número (ex.: 2026.11.1.1) trazem mudança de código, página ou rotina sem mudar o método.
 
+## Ainda sem release (26/12/2026) · método continua 2026.11.1
+- Edições de 23/11, 30/11, 07/12, 14/12 e 22/12/2026 em `dados/`, com os arquivos de movimento de cada uma, copiadas do que está publicado na página. O SHA-256 dos arquivos de origem dessas cinco bases ainda não está em `checksums.txt`.
+- Texto da página: a resposta do topo dizia que o número "conta só cadastro vigente". O total sempre foi o de registros no arquivo da ANAC, que ainda traz alguns vencidos (114 na base de 22/12/2026). O texto agora diz isso e mostra a quantidade; a nota da série e a metodologia foram ajustadas do mesmo jeito. Nenhuma contagem mudou.
+
 ## 2026.11.1.2 (21/11/2026) · método continua 2026.11.1
 Mudanças de página, código e rotina feitas entre 18 e 21/11/2026. Nenhuma regra de contagem mudou.
 - Topo da página: a resposta direta deixou de ser uma caixa colorida e virou texto com um fio fino em cima. Ao lado do total entrou um gráfico de abertura em dois painéis com o mesmo eixo de meses. Em cima, os cadastros vigentes acumulados pelo mês de emissão, numa curva monótona (não inventa pico nem vale entre dois meses), com destaque na fatia emitida a partir do mês em que a curva passa da metade. Embaixo, as emissões de cada mês, com o pico marcado e o mês corrente vazado, porque está incompleto. O título do gráfico sai dos próprios dados. A animação de entrada é só CSS e não roda para quem pede menos movimento no sistema; o detalhe de cada mês aparece ao passar o mouse ou tocar.

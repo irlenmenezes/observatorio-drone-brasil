@@ -1,0 +1,1644 @@
+{
+ "meta": {
+  "fonte": "ANAC / SISANT",
+  "fonte_url": "https://sistemas.anac.gov.br/dadosabertos/Aeronaves/drones%20cadastrados/SISANT.csv",
+  "data_base": "2026-11-30",
+  "processado_em": "2026-12-01T09:04:18",
+  "versao_metodo": "2026.11.1",
+  "historico_metodo": [
+   {
+    "versao": "2026.08.1",
+    "mudanca": "primeira apuração pública: série por validade menos 24 meses, UF via Receita, ramos agrupados"
+   },
+   {
+    "versao": "2026.09.1",
+    "mudanca": "snapshot por base; modelos colapsados por família; códigos de modelo decifrados pela própria base"
+   },
+   {
+    "versao": "2026.09.2",
+    "mudanca": "comparação entre bases pelo código da aeronave; checagens de consistência antes de publicar; rótulos revisados (aeronaves em nome de CPF, modelos mais cadastrados, UF da sede)"
+   },
+   {
+    "versao": "2026.10.1",
+    "mudanca": "entradas e saídas passam a usar janela fixa de cerca de 30 dias (base atual contra a base de 28 a 32 dias antes), em vez de as duas últimas bases, para que os períodos sejam comparáveis"
+   },
+   {
+    "versao": "2026.11.1",
+    "mudanca": "seção Agro: drones agrícolas da ANAC cruzados com o registro de aviação agrícola do MAPA (9 dígitos do número) e com a área plantada do IBGE; município com 1 ou 2 operadores vira faixa; a pergunta sobre drones agrícolas passa a usar a regra da seção (ramo + modelo de pulverizador)"
+   }
+  ],
+  "registros": 195622,
+  "validade_meses": 24,
+  "licenca": "CC BY 4.0",
+  "checagens": [
+   "PF + PJ = total",
+   "faixas de peso somam o total",
+   "prefixos de matricula somam o total",
+   "ramos agrupados somam o total",
+   "serie + descartados = total",
+   "vencimentos futuros + vencidos = total",
+   "frota PJ = registros com CNPJ valido",
+   "UF: resolvidos + sem resposta = CNPJs",
+   "premissa dos 24 meses",
+   "variacao do total contra a edicao anterior (194478) dentro de 15%"
+  ],
+  "conteudo": "Resultados consolidados e agregados apurados sobre o arquivo SISANT; nao contem os registros individuais. O arquivo bruto esta em fonte_url."
+ },
+ "resumo": {
+  "total": 195622,
+  "pf": 151104,
+  "pj": 44518,
+  "cnpjs": 12067,
+  "vencidos": 111,
+  "frota_pj": 44518
+ },
+ "serie": [
+  {
+   "mes": "2024-11",
+   "novos": 77,
+   "acumulado": 77
+  },
+  {
+   "mes": "2024-12",
+   "novos": 3711,
+   "acumulado": 3788
+  },
+  {
+   "mes": "2025-01",
+   "novos": 4523,
+   "acumulado": 8311
+  },
+  {
+   "mes": "2025-02",
+   "novos": 4630,
+   "acumulado": 12941
+  },
+  {
+   "mes": "2025-03",
+   "novos": 4932,
+   "acumulado": 17873
+  },
+  {
+   "mes": "2025-04",
+   "novos": 5213,
+   "acumulado": 23086
+  },
+  {
+   "mes": "2025-05",
+   "novos": 5283,
+   "acumulado": 28369
+  },
+  {
+   "mes": "2025-06",
+   "novos": 5205,
+   "acumulado": 33574
+  },
+  {
+   "mes": "2025-07",
+   "novos": 6287,
+   "acumulado": 39861
+  },
+  {
+   "mes": "2025-08",
+   "novos": 6395,
+   "acumulado": 46256
+  },
+  {
+   "mes": "2025-09",
+   "novos": 7683,
+   "acumulado": 53939
+  },
+  {
+   "mes": "2025-10",
+   "novos": 7941,
+   "acumulado": 61880
+  },
+  {
+   "mes": "2025-11",
+   "novos": 7736,
+   "acumulado": 69616
+  },
+  {
+   "mes": "2025-12",
+   "novos": 6132,
+   "acumulado": 75748
+  },
+  {
+   "mes": "2026-01",
+   "novos": 7274,
+   "acumulado": 83022
+  },
+  {
+   "mes": "2026-02",
+   "novos": 7035,
+   "acumulado": 90057
+  },
+  {
+   "mes": "2026-03",
+   "novos": 9334,
+   "acumulado": 99391
+  },
+  {
+   "mes": "2026-04",
+   "novos": 11338,
+   "acumulado": 110729
+  },
+  {
+   "mes": "2026-05",
+   "novos": 11813,
+   "acumulado": 122542
+  },
+  {
+   "mes": "2026-06",
+   "novos": 13647,
+   "acumulado": 136189
+  },
+  {
+   "mes": "2026-07",
+   "novos": 16551,
+   "acumulado": 152740
+  },
+  {
+   "mes": "2026-08",
+   "novos": 12322,
+   "acumulado": 165062
+  },
+  {
+   "mes": "2026-09",
+   "novos": 10713,
+   "acumulado": 175775
+  },
+  {
+   "mes": "2026-10",
+   "novos": 9799,
+   "acumulado": 185574
+  },
+  {
+   "mes": "2026-11",
+   "novos": 9943,
+   "acumulado": 195517,
+   "parcial": true,
+   "dias": 30
+  }
+ ],
+ "serie_nota": {
+  "inicio": "2024-11",
+  "descartados": 105,
+  "explicacao": "A serie cobre so a janela de 24 meses porque o arquivo da ANAC lista apenas cadastro vigente. Cada barra conta emissoes do mes, somando primeiro cadastro e renovacao."
+ },
+ "vencimentos": [
+  {
+   "mes": "2026-11",
+   "qtd": 71
+  },
+  {
+   "mes": "2026-12",
+   "qtd": 3711
+  },
+  {
+   "mes": "2027-01",
+   "qtd": 4523
+  },
+  {
+   "mes": "2027-02",
+   "qtd": 4630
+  },
+  {
+   "mes": "2027-03",
+   "qtd": 4932
+  },
+  {
+   "mes": "2027-04",
+   "qtd": 5213
+  },
+  {
+   "mes": "2027-05",
+   "qtd": 5283
+  },
+  {
+   "mes": "2027-06",
+   "qtd": 5205
+  },
+  {
+   "mes": "2027-07",
+   "qtd": 6287
+  },
+  {
+   "mes": "2027-08",
+   "qtd": 6395
+  },
+  {
+   "mes": "2027-09",
+   "qtd": 7683
+  },
+  {
+   "mes": "2027-10",
+   "qtd": 7941
+  },
+  {
+   "mes": "2027-11",
+   "qtd": 7736
+  },
+  {
+   "mes": "2027-12",
+   "qtd": 6132
+  },
+  {
+   "mes": "2028-01",
+   "qtd": 7274
+  },
+  {
+   "mes": "2028-02",
+   "qtd": 7035
+  },
+  {
+   "mes": "2028-03",
+   "qtd": 9334
+  },
+  {
+   "mes": "2028-04",
+   "qtd": 11338
+  },
+  {
+   "mes": "2028-05",
+   "qtd": 11813
+  },
+  {
+   "mes": "2028-06",
+   "qtd": 13647
+  },
+  {
+   "mes": "2028-07",
+   "qtd": 16551
+  },
+  {
+   "mes": "2028-08",
+   "qtd": 12322
+  },
+  {
+   "mes": "2028-09",
+   "qtd": 10713
+  },
+  {
+   "mes": "2028-10",
+   "qtd": 9799
+  },
+  {
+   "mes": "2028-11",
+   "qtd": 9943
+  }
+ ],
+ "uso": {
+  "prefixo": {
+   "PR": 77452,
+   "PP": 117126,
+   "PS": 1044
+  },
+  "tipo": {
+   "Básico": 194578,
+   "Avançado": 1044
+  }
+ },
+ "ramos": {
+  "Recreativo": 78200,
+  "Cinema e fotografia": 47954,
+  "Agricola / pulverizacao": 14574,
+  "Aerolevantamento e topografia": 9981,
+  "Show de luzes e publicidade": 9549,
+  "Seguranca publica e defesa civil": 8882,
+  "Inspecao tecnica": 8269,
+  "Outros": 7463,
+  "Nao informado": 3787,
+  "Fiscalizacao e orgaos estatais": 2731,
+  "Treinamento": 2594,
+  "Experimental": 840,
+  "Reportagem": 679,
+  "Transporte de carga": 119
+ },
+ "modelos": [
+  {
+   "modelo": "MINI 3",
+   "qtd": 19831
+  },
+  {
+   "modelo": "MINI 4 PRO",
+   "qtd": 14131
+  },
+  {
+   "modelo": "MINI 2",
+   "qtd": 9219
+  },
+  {
+   "modelo": "MINI 5 PRO",
+   "qtd": 8381
+  },
+  {
+   "modelo": "NEO 2",
+   "qtd": 8054
+  },
+  {
+   "modelo": "NEO",
+   "qtd": 6939
+  },
+  {
+   "modelo": "MINI 3 PRO",
+   "qtd": 6568
+  },
+  {
+   "modelo": "MAVIC 3",
+   "qtd": 6135
+  },
+  {
+   "modelo": "AIR 2S",
+   "qtd": 5647
+  },
+  {
+   "modelo": "MATRICE",
+   "qtd": 5617
+  },
+  {
+   "modelo": "MAVIC 2",
+   "qtd": 3826
+  },
+  {
+   "modelo": "AVATA 2",
+   "qtd": 3703
+  },
+  {
+   "modelo": "LITO X1",
+   "qtd": 3676
+  },
+  {
+   "modelo": "AIR 3S",
+   "qtd": 3659
+  },
+  {
+   "modelo": "AGRAS",
+   "qtd": 3611
+  },
+  {
+   "modelo": "AVATA",
+   "qtd": 3483
+  },
+  {
+   "modelo": "MAVIC PRO",
+   "qtd": 3358
+  },
+  {
+   "modelo": "PHANTOM 4",
+   "qtd": 3304
+  },
+  {
+   "modelo": "MINI 4K",
+   "qtd": 3119
+  },
+  {
+   "modelo": "MAVIC",
+   "qtd": 3062
+  },
+  {
+   "modelo": "MINI",
+   "qtd": 2958
+  },
+  {
+   "modelo": "MAVIC AIR 2",
+   "qtd": 2949
+  },
+  {
+   "modelo": "FLIP",
+   "qtd": 2871
+  },
+  {
+   "modelo": "AIR 3",
+   "qtd": 2844
+  },
+  {
+   "modelo": "STAR V3 1",
+   "qtd": 2081
+  },
+  {
+   "modelo": "AGRAS T40",
+   "qtd": 2000
+  },
+  {
+   "modelo": "DMD V3",
+   "qtd": 1953
+  },
+  {
+   "modelo": "AGRAS T25",
+   "qtd": 1888
+  },
+  {
+   "modelo": "AGRAS T50",
+   "qtd": 1873
+  },
+  {
+   "modelo": "MINI SE",
+   "qtd": 1677
+  }
+ ],
+ "fabricantes": [
+  {
+   "marca": "DJI",
+   "qtd": 167411
+  },
+  {
+   "marca": "Xiaomi / FIMI",
+   "qtd": 4581
+  },
+  {
+   "marca": "Damoda",
+   "qtd": 3059
+  },
+  {
+   "marca": "Nova Sky Stories",
+   "qtd": 2031
+  },
+  {
+   "marca": "SMD Baltic",
+   "qtd": 1600
+  },
+  {
+   "marca": "XAG",
+   "qtd": 1311
+  },
+  {
+   "marca": "Outro",
+   "qtd": 1175
+  },
+  {
+   "marca": "Lyzrc",
+   "qtd": 974
+  },
+  {
+   "marca": "Shanghai",
+   "qtd": 656
+  },
+  {
+   "marca": "SJRC",
+   "qtd": 579
+  },
+  {
+   "marca": "Genai",
+   "qtd": 516
+  },
+  {
+   "marca": "Fabricacao",
+   "qtd": 443
+  }
+ ],
+ "peso": {
+  "250 g a 2 kg": 121924,
+  "Acima de 25 kg": 15000,
+  "Ate 250 g": 49855,
+  "2 a 25 kg": 8843
+ },
+ "concentracao": [
+  {
+   "top": 50,
+   "aeronaves": 14688,
+   "share": 0.3299
+  },
+  {
+   "top": 100,
+   "aeronaves": 17082,
+   "share": 0.3837
+  },
+  {
+   "top": 250,
+   "aeronaves": 21074,
+   "share": 0.4734
+  },
+  {
+   "top": 500,
+   "aeronaves": 24218,
+   "share": 0.544
+  },
+  {
+   "top": 1000,
+   "aeronaves": 27513,
+   "share": 0.618
+  },
+  {
+   "top": 2000,
+   "aeronaves": 31297,
+   "share": 0.703
+  },
+  {
+   "top": 4000,
+   "aeronaves": 35813,
+   "share": 0.8045
+  }
+ ],
+ "top_operadores": [
+  {
+   "nome": "GOOD LUCK PARTICIPAÇÕES SOCIETÁRIAS LTDA",
+   "frota": 2312,
+   "ramo": "Aeropublicidade – Exposição de letreiros luminosos",
+   "uf": "PR"
+  },
+  {
+   "nome": "CYBERDRONE",
+   "frota": 1600,
+   "ramo": "Aeropublicidade – Exposição de letreiros luminosos",
+   "uf": "SP"
+  },
+  {
+   "nome": "VISUALFARM",
+   "frota": 1133,
+   "ramo": "Aeropublicidade – Exposição de letreiros luminosos",
+   "uf": "SP"
+  },
+  {
+   "nome": "Nova Sky",
+   "frota": 1053,
+   "ramo": "Aerodemonstração",
+   "uf": "EX"
+  },
+  {
+   "nome": "Nova Sky Stories",
+   "frota": 1030,
+   "ramo": "Aerodemonstração",
+   "uf": "SP"
+  },
+  {
+   "nome": "Magic Drone",
+   "frota": 654,
+   "ramo": "Aeropublicidade – Exposição de letreiros luminosos",
+   "uf": "SP"
+  },
+  {
+   "nome": "TAKE SERVICOS",
+   "frota": 600,
+   "ramo": "Aeropublicidade – Exposição de letreiros luminosos",
+   "uf": "RJ"
+  },
+  {
+   "nome": "POLÍCIA MILITAR DO ESTADO DO PARANÁ",
+   "frota": 476,
+   "ramo": "Segurança Pública e/ou Defesa Civil",
+   "uf": "PR"
+  },
+  {
+   "nome": "POLICIA MILITAR",
+   "frota": 381,
+   "ramo": "Segurança Pública e/ou Defesa Civil",
+   "uf": "SP"
+  },
+  {
+   "nome": "PMMG2",
+   "frota": 376,
+   "ramo": "Segurança Pública e/ou Defesa Civil",
+   "uf": "MG"
+  },
+  {
+   "nome": "POLICIA MILITAR DO ESTADO DE SANTA CATARINA",
+   "frota": 336,
+   "ramo": "Segurança Pública e/ou Defesa Civil",
+   "uf": "SC"
+  },
+  {
+   "nome": "IBAMA/CGFIN - COORDENACAO GERAL DE FINANCAS",
+   "frota": 232,
+   "ramo": "Órgãos de Fiscalização - Entidades Estatais",
+   "uf": "DF"
+  },
+  {
+   "nome": "SUPERINTENDÊNCIA DA POLÍCIA TÉCNICO-CIENTÍFICA",
+   "frota": 212,
+   "ramo": "Segurança Pública e/ou Defesa Civil",
+   "uf": "SP"
+  },
+  {
+   "nome": "XMOBOTS AEROESPACIAL E DEFESA LTDA",
+   "frota": 207,
+   "ramo": "Pulverização e aplicação de outros insumos - Aeroagrícola",
+   "uf": "SP"
+  },
+  {
+   "nome": "CEMIG",
+   "frota": 198,
+   "ramo": "Aeroinspeção",
+   "uf": "MG"
+  },
+  {
+   "nome": "COPEL-DIS",
+   "frota": 197,
+   "ramo": "Aeroinspeção",
+   "uf": "PR"
+  },
+  {
+   "nome": "Secretaria da Receita Federal do Brasil",
+   "frota": 193,
+   "ramo": "Órgãos de Fiscalização - Entidades Estatais",
+   "uf": "DF"
+  },
+  {
+   "nome": "BRIGADA MILITAR",
+   "frota": 176,
+   "ramo": "Segurança Pública e/ou Defesa Civil",
+   "uf": "RS"
+  },
+  {
+   "nome": "POLÍCIA JUDICIÁRIA CIVIL - PJC",
+   "frota": 166,
+   "ramo": "Segurança Pública e/ou Defesa Civil",
+   "uf": "MT"
+  },
+  {
+   "nome": "PMBA",
+   "frota": 166,
+   "ramo": "Segurança Pública e/ou Defesa Civil",
+   "uf": "BA"
+  }
+ ],
+ "uf": {
+  "empresas": {
+   "PR": 876,
+   "SP": 2682,
+   "EX": 1,
+   "RJ": 649,
+   "MG": 1548,
+   "SC": 784,
+   "DF": 228,
+   "RS": 694,
+   "MT": 597,
+   "BA": 500,
+   "ES": 452,
+   "MS": 281,
+   "GO": 450,
+   "PB": 94,
+   "PA": 387,
+   "RN": 126,
+   "PE": 304,
+   "RO": 258,
+   "MA": 238,
+   "SE": 97,
+   "PI": 71,
+   "AC": 42,
+   "CE": 206,
+   "RR": 51,
+   "AP": 38,
+   "TO": 149,
+   "AL": 104,
+   "AM": 124
+  },
+  "frota": {
+   "PR": 5151,
+   "SP": 12456,
+   "EX": 1053,
+   "RJ": 2912,
+   "MG": 4897,
+   "SC": 2186,
+   "DF": 1708,
+   "RS": 1864,
+   "MT": 1448,
+   "BA": 1391,
+   "ES": 1381,
+   "MS": 917,
+   "GO": 1084,
+   "PB": 370,
+   "PA": 1020,
+   "RN": 421,
+   "PE": 777,
+   "RO": 579,
+   "MA": 612,
+   "SE": 232,
+   "PI": 197,
+   "AC": 177,
+   "CE": 516,
+   "RR": 156,
+   "AP": 149,
+   "TO": 373,
+   "AL": 210,
+   "AM": 241
+  },
+  "frota_sem_enxame": {
+   "PR": 2838,
+   "SP": 7985,
+   "MG": 4895,
+   "SC": 2163,
+   "DF": 1708,
+   "RS": 1862,
+   "MT": 1448,
+   "BA": 1388,
+   "ES": 1379,
+   "RJ": 2156,
+   "GO": 1084,
+   "PB": 370,
+   "PA": 1020,
+   "RN": 421,
+   "MS": 769,
+   "PE": 777,
+   "RO": 579,
+   "MA": 612,
+   "SE": 232,
+   "PI": 197,
+   "AC": 177,
+   "CE": 515,
+   "RR": 156,
+   "AP": 149,
+   "TO": 372,
+   "AL": 210,
+   "AM": 240
+  },
+  "municipios": {
+   "Sao Paulo/SP": 701,
+   "Rio De Janeiro/RJ": 363,
+   "Belo Horizonte/MG": 336,
+   "Curitiba/PR": 238,
+   "Brasilia/DF": 228,
+   "Porto Alegre/RS": 158,
+   "Salvador/BA": 155,
+   "Goiania/GO": 137,
+   "Recife/PE": 130,
+   "Fortaleza/CE": 113,
+   "Campo Grande/MS": 106,
+   "Manaus/AM": 102,
+   "Cuiaba/MT": 100,
+   "Florianopolis/SC": 98,
+   "Vitoria/ES": 87,
+   "Campinas/SP": 87,
+   "Belem/PA": 75,
+   "Sao Luis/MA": 75,
+   "Sao Jose Dos Campos/SP": 64,
+   "Natal/RN": 64,
+   "Ribeirao Preto/SP": 64,
+   "Uberlandia/MG": 62,
+   "Maceio/AL": 62,
+   "Aracaju/SE": 61,
+   "Porto Velho/RO": 60,
+   "Joao Pessoa/PB": 58,
+   "Piracicaba/SP": 54,
+   "Palmas/TO": 52,
+   "Barueri/SP": 50,
+   "Joinville/SC": 49
+  },
+  "cobertura": {
+   "cnpjs_total": 12067,
+   "cnpjs_com_uf": 12031,
+   "cnpjs_sem_uf": 36,
+   "frota_sem_uf": 40
+  }
+ },
+ "apelidos_decifrados": {
+  "DA2SUE1": "AIR 2S",
+  "M1P": "MAVIC PRO",
+  "DF1A0424": "FLIP",
+  "M4T": "MATRICE 4T",
+  "CZ3SCL": "AIR 3S",
+  "MM1A": "SPARK",
+  "M4E": "MATRICE 4E",
+  "L1P": "MAVIC 2 PRO"
+ },
+ "agro": {
+  "meta": {
+   "titulo": "Seção Agro: drones agrícolas na ANAC x registro de aviação agrícola do MAPA x área plantada do IBGE",
+   "base_anac": "2026-11-30",
+   "mapa_arquivo_de": "2026-11-29",
+   "mapa_baixado_em": "2026-12-01",
+   "pam_ano": 2025,
+   "pam_atualizado_ibge": "2026-10-23",
+   "processado_em": "2026-12-01T09:04:30",
+   "versao_metodo_agro": "2026.11.1",
+   "fontes": {
+    "anac": "https://sistemas.anac.gov.br/dadosabertos/Aeronaves/drones%20cadastrados/SISANT.csv",
+    "mapa": "https://dados.agricultura.gov.br/dataset/sipeagro",
+    "ibge_pam": "https://sidra.ibge.gov.br/tabela/5457",
+    "portaria_mapa_298_2021": "https://www.in.gov.br/web/dou/-/portaria-n-298-de-22-de-setembro-de-2021-347221930"
+   },
+   "privacidade": "Só agregados. O arquivo do MAPA traz e-mail, telefone e nome de pessoa física; nada disso é publicado. Contagem por município entre 1 e 2 aparece como faixa.",
+   "corte_minimo_municipio": 3,
+   "checagens": [
+    "CPF + CNPJ = frota agrícola",
+    "ramo + modelo = frota agrícola",
+    "faixas de peso somam a frota",
+    "no MAPA: CPF + CNPJ = total",
+    "CNPJ por UF + sem UF = drones em CNPJ",
+    "operadores PJ + PF = operadores",
+    "situações na ANAC somam os operadores",
+    "arquivo do MAPA com volume plausível (500+ operadores)",
+    "PAM: soma das UFs = Brasil",
+    "frota agrícola dentro de 15% da edição anterior (14718)",
+    "operadores do MAPA dentro de 30% da edição anterior (3070)"
+   ]
+  },
+  "frota_anac": {
+   "vigentes": 195442,
+   "drones_agricolas": 14843,
+   "pelo_ramo": 14568,
+   "pelo_modelo": 275,
+   "em_cpf": 8022,
+   "em_cnpj": 6821,
+   "cnpjs": 3426,
+   "cnpj_sem_uf": 24,
+   "peso": {
+    "25kg_ou_mais": 13630,
+    "de_2_a_25kg": 948,
+    "ate_2kg": 265
+   },
+   "ramo_ate_2kg": 265,
+   "marcas": [
+    {
+     "marca": "DJI",
+     "drones": 12289
+    },
+    {
+     "marca": "XAG",
+     "drones": 1311
+    },
+    {
+     "marca": "Xfly",
+     "drones": 217
+    },
+    {
+     "marca": "Gteex",
+     "drones": 198
+    },
+    {
+     "marca": "Eavision",
+     "drones": 192
+    },
+    {
+     "marca": "Shandong",
+     "drones": 47
+    }
+   ],
+   "agras": 11434
+  },
+  "mapa": {
+   "estabelecimentos": 4168,
+   "ativos": 3893,
+   "cancelados": 275,
+   "ativos_so_aviao": 758,
+   "operadores_drone": 3095,
+   "operadores_pj": 2919,
+   "operadores_pf": 176,
+   "escolas_so_ensino": 38,
+   "operadores_drone_e_aviao": 53,
+   "drones_listados": 6293,
+   "drones_codigo_formato_sisant": 5948,
+   "drones_codigo_sem_formato": 345,
+   "drones_em_mais_de_um_registro": 202,
+   "drones_por_operador_mediana": 1,
+   "drones_por_operador": {
+    "1": 1774,
+    "2 a 3": 941,
+    "4 a 9": 325,
+    "10 ou mais": 55
+   },
+   "operadores_por_situacao_na_anac": {
+    "com_drone_vigente_na_anac": 2495,
+    "so_codigo_sem_formato": 220,
+    "so_numeros_nao_vigentes": 380
+   },
+   "numeros_fora_do_sisant_atual": 1200,
+   "soma_drones_por_uf": 6703
+  },
+  "cruzamento": {
+   "drones_agricolas_com_numero_no_mapa": 4640,
+   "em_cnpj_com_numero_no_mapa": 4021,
+   "em_cpf_com_numero_no_mapa": 619,
+   "pelo_ramo_no_mapa": 4619,
+   "pelo_modelo_no_mapa": 21,
+   "cnpjs_agricolas_com_registro_no_mapa_raiz": 2254,
+   "numeros_mapa_achados_codigo_identico": 364,
+   "numeros_mapa_achados_pelos_9_digitos": 4664,
+   "dono_mesma_raiz_cnpj": 4093,
+   "dono_outro_cnpj": 123
+  },
+  "uf": [
+   {
+    "uf": "MT",
+    "area_plantada_ha": 22803121,
+    "drones_agricolas_anac_cnpj": 728,
+    "cnpjs_agricolas_anac": 401,
+    "drones_cnpj_com_numero_no_mapa": 511,
+    "pct_cnpj_com_numero_no_mapa": 70.2,
+    "operadores_mapa": 414,
+    "drones_listados_mapa": 832,
+    "ha_por_drone_mapa": 27408,
+    "ha_por_drone_anac_cnpj": 31323
+   },
+   {
+    "uf": "PR",
+    "area_plantada_ha": 11496447,
+    "drones_agricolas_anac_cnpj": 418,
+    "cnpjs_agricolas_anac": 230,
+    "drones_cnpj_com_numero_no_mapa": 209,
+    "pct_cnpj_com_numero_no_mapa": 50.0,
+    "operadores_mapa": 247,
+    "drones_listados_mapa": 469,
+    "ha_por_drone_mapa": 24513,
+    "ha_por_drone_anac_cnpj": 27503
+   },
+   {
+    "uf": "RS",
+    "area_plantada_ha": 10734649,
+    "drones_agricolas_anac_cnpj": 321,
+    "cnpjs_agricolas_anac": 207,
+    "drones_cnpj_com_numero_no_mapa": 192,
+    "pct_cnpj_com_numero_no_mapa": 59.8,
+    "operadores_mapa": 228,
+    "drones_listados_mapa": 397,
+    "ha_por_drone_mapa": 27039,
+    "ha_por_drone_anac_cnpj": 33441
+   },
+   {
+    "uf": "GO",
+    "area_plantada_ha": 9445624,
+    "drones_agricolas_anac_cnpj": 336,
+    "cnpjs_agricolas_anac": 168,
+    "drones_cnpj_com_numero_no_mapa": 194,
+    "pct_cnpj_com_numero_no_mapa": 57.7,
+    "operadores_mapa": 118,
+    "drones_listados_mapa": 326,
+    "ha_por_drone_mapa": 28974,
+    "ha_por_drone_anac_cnpj": 28112
+   },
+   {
+    "uf": "SP",
+    "area_plantada_ha": 9210103,
+    "drones_agricolas_anac_cnpj": 1584,
+    "cnpjs_agricolas_anac": 529,
+    "drones_cnpj_com_numero_no_mapa": 891,
+    "pct_cnpj_com_numero_no_mapa": 56.2,
+    "operadores_mapa": 434,
+    "drones_listados_mapa": 1403,
+    "ha_por_drone_mapa": 6565,
+    "ha_por_drone_anac_cnpj": 5814
+   },
+   {
+    "uf": "MS",
+    "area_plantada_ha": 7645139,
+    "drones_agricolas_anac_cnpj": 267,
+    "cnpjs_agricolas_anac": 146,
+    "drones_cnpj_com_numero_no_mapa": 157,
+    "pct_cnpj_com_numero_no_mapa": 58.8,
+    "operadores_mapa": 148,
+    "drones_listados_mapa": 272,
+    "ha_por_drone_mapa": 28107,
+    "ha_por_drone_anac_cnpj": 28633
+   },
+   {
+    "uf": "MG",
+    "area_plantada_ha": 6942269,
+    "drones_agricolas_anac_cnpj": 930,
+    "cnpjs_agricolas_anac": 481,
+    "drones_cnpj_com_numero_no_mapa": 560,
+    "pct_cnpj_com_numero_no_mapa": 60.2,
+    "operadores_mapa": 401,
+    "drones_listados_mapa": 814,
+    "ha_por_drone_mapa": 8529,
+    "ha_por_drone_anac_cnpj": 7465
+   },
+   {
+    "uf": "BA",
+    "area_plantada_ha": 4782260,
+    "drones_agricolas_anac_cnpj": 233,
+    "cnpjs_agricolas_anac": 135,
+    "drones_cnpj_com_numero_no_mapa": 142,
+    "pct_cnpj_com_numero_no_mapa": 60.9,
+    "operadores_mapa": 96,
+    "drones_listados_mapa": 202,
+    "ha_por_drone_mapa": 23675,
+    "ha_por_drone_anac_cnpj": 20525
+   },
+   {
+    "uf": "PA",
+    "area_plantada_ha": 3372577,
+    "drones_agricolas_anac_cnpj": 266,
+    "cnpjs_agricolas_anac": 159,
+    "drones_cnpj_com_numero_no_mapa": 128,
+    "pct_cnpj_com_numero_no_mapa": 48.1,
+    "operadores_mapa": 109,
+    "drones_listados_mapa": 200,
+    "ha_por_drone_mapa": 16863,
+    "ha_por_drone_anac_cnpj": 12679
+   },
+   {
+    "uf": "TO",
+    "area_plantada_ha": 2421258,
+    "drones_agricolas_anac_cnpj": 157,
+    "cnpjs_agricolas_anac": 83,
+    "drones_cnpj_com_numero_no_mapa": 91,
+    "pct_cnpj_com_numero_no_mapa": 58.0,
+    "operadores_mapa": 68,
+    "drones_listados_mapa": 149,
+    "ha_por_drone_mapa": 16250,
+    "ha_por_drone_anac_cnpj": 15422
+   },
+   {
+    "uf": "MA",
+    "area_plantada_ha": 2192293,
+    "drones_agricolas_anac_cnpj": 274,
+    "cnpjs_agricolas_anac": 131,
+    "drones_cnpj_com_numero_no_mapa": 187,
+    "pct_cnpj_com_numero_no_mapa": 68.2,
+    "operadores_mapa": 118,
+    "drones_listados_mapa": 275,
+    "ha_por_drone_mapa": 7972,
+    "ha_por_drone_anac_cnpj": 8001
+   },
+   {
+    "uf": "PI",
+    "area_plantada_ha": 2011686,
+    "drones_agricolas_anac_cnpj": 28,
+    "cnpjs_agricolas_anac": 15,
+    "drones_cnpj_com_numero_no_mapa": 5,
+    "pct_cnpj_com_numero_no_mapa": 17.9,
+    "operadores_mapa": 9,
+    "drones_listados_mapa": 31,
+    "ha_por_drone_mapa": 64893,
+    "ha_por_drone_anac_cnpj": 71846
+   },
+   {
+    "uf": "SC",
+    "area_plantada_ha": 1664152,
+    "drones_agricolas_anac_cnpj": 233,
+    "cnpjs_agricolas_anac": 138,
+    "drones_cnpj_com_numero_no_mapa": 136,
+    "pct_cnpj_com_numero_no_mapa": 58.4,
+    "operadores_mapa": 176,
+    "drones_listados_mapa": 291,
+    "ha_por_drone_mapa": 5719,
+    "ha_por_drone_anac_cnpj": 7142
+   },
+   {
+    "uf": "CE",
+    "area_plantada_ha": 1470114,
+    "drones_agricolas_anac_cnpj": 39,
+    "cnpjs_agricolas_anac": 22,
+    "drones_cnpj_com_numero_no_mapa": 18,
+    "pct_cnpj_com_numero_no_mapa": 46.2,
+    "operadores_mapa": 26,
+    "drones_listados_mapa": 49,
+    "ha_por_drone_mapa": 30002,
+    "ha_por_drone_anac_cnpj": 37695
+   },
+   {
+    "uf": "RO",
+    "area_plantada_ha": 1340333,
+    "drones_agricolas_anac_cnpj": 274,
+    "cnpjs_agricolas_anac": 179,
+    "drones_cnpj_com_numero_no_mapa": 156,
+    "pct_cnpj_com_numero_no_mapa": 56.9,
+    "operadores_mapa": 146,
+    "drones_listados_mapa": 243,
+    "ha_por_drone_mapa": 5516,
+    "ha_por_drone_anac_cnpj": 4892
+   },
+   {
+    "uf": "PE",
+    "area_plantada_ha": 796799,
+    "drones_agricolas_anac_cnpj": 91,
+    "cnpjs_agricolas_anac": 34,
+    "drones_cnpj_com_numero_no_mapa": 51,
+    "pct_cnpj_com_numero_no_mapa": 56.0,
+    "operadores_mapa": 29,
+    "drones_listados_mapa": 73,
+    "ha_por_drone_mapa": 10915,
+    "ha_por_drone_anac_cnpj": 8756
+   },
+   {
+    "uf": "ES",
+    "area_plantada_ha": 635181,
+    "drones_agricolas_anac_cnpj": 341,
+    "cnpjs_agricolas_anac": 198,
+    "drones_cnpj_com_numero_no_mapa": 251,
+    "pct_cnpj_com_numero_no_mapa": 73.6,
+    "operadores_mapa": 209,
+    "drones_listados_mapa": 438,
+    "ha_por_drone_mapa": 1450,
+    "ha_por_drone_anac_cnpj": 1863
+   },
+   {
+    "uf": "AL",
+    "area_plantada_ha": 469883,
+    "drones_agricolas_anac_cnpj": 59,
+    "cnpjs_agricolas_anac": 33,
+    "drones_cnpj_com_numero_no_mapa": 35,
+    "pct_cnpj_com_numero_no_mapa": 59.3,
+    "operadores_mapa": 24,
+    "drones_listados_mapa": 50,
+    "ha_por_drone_mapa": 9398,
+    "ha_por_drone_anac_cnpj": 7964
+   },
+   {
+    "uf": "RN",
+    "area_plantada_ha": 399071,
+    "drones_agricolas_anac_cnpj": 22,
+    "cnpjs_agricolas_anac": 8,
+    "drones_cnpj_com_numero_no_mapa": 8,
+    "pct_cnpj_com_numero_no_mapa": 36.4,
+    "operadores_mapa": 9,
+    "drones_listados_mapa": 33,
+    "ha_por_drone_mapa": 12093,
+    "ha_por_drone_anac_cnpj": 18140
+   },
+   {
+    "uf": "PB",
+    "area_plantada_ha": 382550,
+    "drones_agricolas_anac_cnpj": 14,
+    "cnpjs_agricolas_anac": 8,
+    "drones_cnpj_com_numero_no_mapa": 8,
+    "pct_cnpj_com_numero_no_mapa": 57.1,
+    "operadores_mapa": 7,
+    "drones_listados_mapa": 22,
+    "ha_por_drone_mapa": 17389,
+    "ha_por_drone_anac_cnpj": 27325
+   },
+   {
+    "uf": "SE",
+    "area_plantada_ha": 316591,
+    "drones_agricolas_anac_cnpj": 28,
+    "cnpjs_agricolas_anac": 17,
+    "drones_cnpj_com_numero_no_mapa": 18,
+    "pct_cnpj_com_numero_no_mapa": 64.3,
+    "operadores_mapa": 18,
+    "drones_listados_mapa": 37,
+    "ha_por_drone_mapa": 8557,
+    "ha_por_drone_anac_cnpj": 11307
+   },
+   {
+    "uf": "DF",
+    "area_plantada_ha": 195802,
+    "drones_agricolas_anac_cnpj": 22,
+    "cnpjs_agricolas_anac": 14,
+    "drones_cnpj_com_numero_no_mapa": 5,
+    "pct_cnpj_com_numero_no_mapa": 22.7,
+    "operadores_mapa": 6,
+    "drones_listados_mapa": 8,
+    "ha_por_drone_mapa": 24475,
+    "ha_por_drone_anac_cnpj": 8900
+   },
+   {
+    "uf": "RR",
+    "area_plantada_ha": 195106,
+    "drones_agricolas_anac_cnpj": 38,
+    "cnpjs_agricolas_anac": 20,
+    "drones_cnpj_com_numero_no_mapa": 27,
+    "pct_cnpj_com_numero_no_mapa": 71.1,
+    "operadores_mapa": 22,
+    "drones_listados_mapa": 43,
+    "ha_por_drone_mapa": 4537,
+    "ha_por_drone_anac_cnpj": 5134
+   },
+   {
+    "uf": "AM",
+    "area_plantada_ha": 164800,
+    "drones_agricolas_anac_cnpj": 15,
+    "cnpjs_agricolas_anac": 10,
+    "drones_cnpj_com_numero_no_mapa": 9,
+    "pct_cnpj_com_numero_no_mapa": 60.0,
+    "operadores_mapa": 6,
+    "drones_listados_mapa": 9,
+    "ha_por_drone_mapa": 18311,
+    "ha_por_drone_anac_cnpj": 10987
+   },
+   {
+    "uf": "RJ",
+    "area_plantada_ha": 130322,
+    "drones_agricolas_anac_cnpj": 27,
+    "cnpjs_agricolas_anac": 22,
+    "drones_cnpj_com_numero_no_mapa": 11,
+    "pct_cnpj_com_numero_no_mapa": 40.7,
+    "operadores_mapa": 15,
+    "drones_listados_mapa": 20,
+    "ha_por_drone_mapa": 6516,
+    "ha_por_drone_anac_cnpj": 4827
+   },
+   {
+    "uf": "AC",
+    "area_plantada_ha": 101236,
+    "drones_agricolas_anac_cnpj": 51,
+    "cnpjs_agricolas_anac": 16,
+    "drones_cnpj_com_numero_no_mapa": 13,
+    "pct_cnpj_com_numero_no_mapa": 25.5,
+    "operadores_mapa": 12,
+    "drones_listados_mapa": 17,
+    "ha_por_drone_mapa": 5955,
+    "ha_por_drone_anac_cnpj": 1985
+   },
+   {
+    "uf": "AP",
+    "area_plantada_ha": 32798,
+    "drones_agricolas_anac_cnpj": 1,
+    "cnpjs_agricolas_anac": 1,
+    "drones_cnpj_com_numero_no_mapa": 0,
+    "pct_cnpj_com_numero_no_mapa": 0.0,
+    "operadores_mapa": 0,
+    "drones_listados_mapa": 0,
+    "ha_por_drone_mapa": null,
+    "ha_por_drone_anac_cnpj": 32798
+   }
+  ],
+  "municipios": {
+   "area_brasil_ha": 101352164,
+   "municipios_com_operador_mapa": 1303,
+   "top100_sem_operador_mapa": 27,
+   "top300_sem_operador_mapa": 99,
+   "area_top100_ha": 34772280,
+   "area_em_municipios_sem_operador_ha": 45089548,
+   "uf_destaque_sem_operador": {
+    "uf": "MT",
+    "municipios": 142,
+    "sem_operador": 56,
+    "area_sem_operador_ha": 6695218
+   },
+   "sem_operador_por_uf": {
+    "AC": {
+     "municipios": 22,
+     "sem_operador": 15,
+     "area_sem_operador_ha": 67717
+    },
+    "AL": {
+     "municipios": 102,
+     "sem_operador": 88,
+     "area_sem_operador_ha": 318000
+    },
+    "AM": {
+     "municipios": 62,
+     "sem_operador": 60,
+     "area_sem_operador_ha": 158153
+    },
+    "AP": {
+     "municipios": 16,
+     "sem_operador": 16,
+     "area_sem_operador_ha": 32798
+    },
+    "BA": {
+     "municipios": 417,
+     "sem_operador": 373,
+     "area_sem_operador_ha": 2395332
+    },
+    "CE": {
+     "municipios": 184,
+     "sem_operador": 167,
+     "area_sem_operador_ha": 1331516
+    },
+    "DF": {
+     "municipios": 1,
+     "sem_operador": 0,
+     "area_sem_operador_ha": 0
+    },
+    "ES": {
+     "municipios": 78,
+     "sem_operador": 19,
+     "area_sem_operador_ha": 76459
+    },
+    "GO": {
+     "municipios": 246,
+     "sem_operador": 189,
+     "area_sem_operador_ha": 3886350
+    },
+    "MA": {
+     "municipios": 217,
+     "sem_operador": 166,
+     "area_sem_operador_ha": 966118
+    },
+    "MG": {
+     "municipios": 853,
+     "sem_operador": 657,
+     "area_sem_operador_ha": 2971504
+    },
+    "MS": {
+     "municipios": 79,
+     "sem_operador": 41,
+     "area_sem_operador_ha": 2811127
+    },
+    "MT": {
+     "municipios": 142,
+     "sem_operador": 56,
+     "area_sem_operador_ha": 6695218
+    },
+    "PA": {
+     "municipios": 143,
+     "sem_operador": 107,
+     "area_sem_operador_ha": 1511078
+    },
+    "PB": {
+     "municipios": 223,
+     "sem_operador": 218,
+     "area_sem_operador_ha": 360534
+    },
+    "PE": {
+     "municipios": 185,
+     "sem_operador": 167,
+     "area_sem_operador_ha": 639972
+    },
+    "PI": {
+     "municipios": 224,
+     "sem_operador": 217,
+     "area_sem_operador_ha": 1419767
+    },
+    "PR": {
+     "municipios": 399,
+     "sem_operador": 266,
+     "area_sem_operador_ha": 5953012
+    },
+    "RJ": {
+     "municipios": 89,
+     "sem_operador": 77,
+     "area_sem_operador_ha": 85411
+    },
+    "RN": {
+     "municipios": 167,
+     "sem_operador": 162,
+     "area_sem_operador_ha": 343728
+    },
+    "RO": {
+     "municipios": 52,
+     "sem_operador": 17,
+     "area_sem_operador_ha": 442082
+    },
+    "RR": {
+     "municipios": 15,
+     "sem_operador": 10,
+     "area_sem_operador_ha": 35276
+    },
+    "RS": {
+     "municipios": 497,
+     "sem_operador": 370,
+     "area_sem_operador_ha": 5586559
+    },
+    "SC": {
+     "municipios": 295,
+     "sem_operador": 197,
+     "area_sem_operador_ha": 791610
+    },
+    "SE": {
+     "municipios": 75,
+     "sem_operador": 62,
+     "area_sem_operador_ha": 211200
+    },
+    "SP": {
+     "municipios": 642,
+     "sem_operador": 435,
+     "area_sem_operador_ha": 4163575
+    },
+    "TO": {
+     "municipios": 139,
+     "sem_operador": 109,
+     "area_sem_operador_ha": 1835452
+    }
+   },
+   "maiores_sem_operador_mapa": [
+    {
+     "municipio": "Formosa do Rio Preto",
+     "uf": "BA",
+     "area_plantada_ha": 638832,
+     "empresas_drone_agricola_anac_sede": 0
+    },
+    {
+     "municipio": "São Félix do Araguaia",
+     "uf": "MT",
+     "area_plantada_ha": 545274,
+     "empresas_drone_agricola_anac_sede": "1 a 2"
+    },
+    {
+     "municipio": "Sidrolândia",
+     "uf": "MS",
+     "area_plantada_ha": 465373,
+     "empresas_drone_agricola_anac_sede": "1 a 2"
+    },
+    {
+     "municipio": "Nova Ubiratã",
+     "uf": "MT",
+     "area_plantada_ha": 460130,
+     "empresas_drone_agricola_anac_sede": 0
+    },
+    {
+     "municipio": "Ipiranga do Norte",
+     "uf": "MT",
+     "area_plantada_ha": 453339,
+     "empresas_drone_agricola_anac_sede": "1 a 2"
+    },
+    {
+     "municipio": "Campos de Júlio",
+     "uf": "MT",
+     "area_plantada_ha": 419139,
+     "empresas_drone_agricola_anac_sede": "1 a 2"
+    },
+    {
+     "municipio": "Boa Esperança do Norte",
+     "uf": "MT",
+     "area_plantada_ha": 416965,
+     "empresas_drone_agricola_anac_sede": 0
+    },
+    {
+     "municipio": "Nova Maringá",
+     "uf": "MT",
+     "area_plantada_ha": 396370,
+     "empresas_drone_agricola_anac_sede": 0
+    },
+    {
+     "municipio": "Vera",
+     "uf": "MT",
+     "area_plantada_ha": 339672,
+     "empresas_drone_agricola_anac_sede": "1 a 2"
+    },
+    {
+     "municipio": "Feliz Natal",
+     "uf": "MT",
+     "area_plantada_ha": 328930,
+     "empresas_drone_agricola_anac_sede": 0
+    },
+    {
+     "municipio": "Santa Rita do Trivelato",
+     "uf": "MT",
+     "area_plantada_ha": 321253,
+     "empresas_drone_agricola_anac_sede": 0
+    },
+    {
+     "municipio": "Montividiu",
+     "uf": "GO",
+     "area_plantada_ha": 288570,
+     "empresas_drone_agricola_anac_sede": 0
+    },
+    {
+     "municipio": "Uruçuí",
+     "uf": "PI",
+     "area_plantada_ha": 281275,
+     "empresas_drone_agricola_anac_sede": "1 a 2"
+    },
+    {
+     "municipio": "Santa Carmem",
+     "uf": "MT",
+     "area_plantada_ha": 250660,
+     "empresas_drone_agricola_anac_sede": 0
+    },
+    {
+     "municipio": "Santo Antônio do Leste",
+     "uf": "MT",
+     "area_plantada_ha": 238380,
+     "empresas_drone_agricola_anac_sede": "1 a 2"
+    }
+   ],
+   "polos_operadores_mapa": [
+    {
+     "municipio": "Campo Grande",
+     "uf": "MS",
+     "operadores_mapa": 32,
+     "drones_listados_mapa": 47,
+     "area_plantada_ha": 180874
+    },
+    {
+     "municipio": "Uberlândia",
+     "uf": "MG",
+     "operadores_mapa": 25,
+     "drones_listados_mapa": 59,
+     "area_plantada_ha": 131526
+    },
+    {
+     "municipio": "Juína",
+     "uf": "MT",
+     "operadores_mapa": 20,
+     "drones_listados_mapa": 49,
+     "area_plantada_ha": 79965
+    },
+    {
+     "municipio": "Redenção",
+     "uf": "PA",
+     "operadores_mapa": 20,
+     "drones_listados_mapa": 46,
+     "area_plantada_ha": 28350
+    },
+    {
+     "municipio": "Cuiabá",
+     "uf": "MT",
+     "operadores_mapa": 19,
+     "drones_listados_mapa": 42,
+     "area_plantada_ha": 16231
+    },
+    {
+     "municipio": "Ariquemes",
+     "uf": "RO",
+     "operadores_mapa": 18,
+     "drones_listados_mapa": 31,
+     "area_plantada_ha": 27459
+    },
+    {
+     "municipio": "Dourados",
+     "uf": "MS",
+     "operadores_mapa": 17,
+     "drones_listados_mapa": 28,
+     "area_plantada_ha": 457228
+    },
+    {
+     "municipio": "Ribeirão Preto",
+     "uf": "SP",
+     "operadores_mapa": 17,
+     "drones_listados_mapa": 66,
+     "area_plantada_ha": 39894
+    },
+    {
+     "municipio": "Colniza",
+     "uf": "MT",
+     "operadores_mapa": 17,
+     "drones_listados_mapa": 27,
+     "area_plantada_ha": 11855
+    },
+    {
+     "municipio": "Imperatriz",
+     "uf": "MA",
+     "operadores_mapa": 17,
+     "drones_listados_mapa": 75,
+     "area_plantada_ha": 281
+    }
+   ],
+   "exemplo_sede": {
+    "municipio": "Imperatriz",
+    "uf": "MA",
+    "operadores_mapa": 17,
+    "area_plantada_ha": 281
+   },
+   "operadores_com_municipio_ibge": 3034
+  },
+  "series": {
+   "anac": [
+    {
+     "base": "2026-08-04",
+     "drones_agricolas": 13292,
+     "em_cpf": 7051
+    },
+    {
+     "base": "2026-09-20",
+     "drones_agricolas": 13874,
+     "em_cpf": 7474
+    },
+    {
+     "base": "2026-10-01",
+     "drones_agricolas": 14058,
+     "em_cpf": 7615
+    },
+    {
+     "base": "2026-10-18",
+     "drones_agricolas": 14263,
+     "em_cpf": 7748
+    },
+    {
+     "base": "2026-10-30",
+     "drones_agricolas": 14488,
+     "em_cpf": 7873
+    },
+    {
+     "base": "2026-11-01",
+     "drones_agricolas": 14484,
+     "em_cpf": 7876
+    },
+    {
+     "base": "2026-11-12",
+     "drones_agricolas": 14624,
+     "em_cpf": 7937
+    },
+    {
+     "base": "2026-11-13",
+     "drones_agricolas": 14617,
+     "em_cpf": 7932
+    },
+    {
+     "base": "2026-11-14",
+     "drones_agricolas": 14628,
+     "em_cpf": 7938
+    },
+    {
+     "base": "2026-11-23",
+     "drones_agricolas": 14718,
+     "em_cpf": 7960
+    },
+    {
+     "base": "2026-11-30",
+     "drones_agricolas": 14843,
+     "em_cpf": 8022
+    }
+   ],
+   "mapa": [
+    {
+     "baixado_em": "2026-11-14",
+     "arquivo_mapa_de": "2026-11-08",
+     "operadores": 3033,
+     "operadores_pj": 2859,
+     "operadores_pf": 174,
+     "drones_listados": 6135
+    },
+    {
+     "baixado_em": "2026-11-23",
+     "arquivo_mapa_de": "2026-11-22",
+     "operadores": 3070,
+     "operadores_pj": 2895,
+     "operadores_pf": 175,
+     "drones_listados": 6225
+    },
+    {
+     "baixado_em": "2026-12-01",
+     "arquivo_mapa_de": "2026-11-29",
+     "operadores": 3095,
+     "operadores_pj": 2919,
+     "operadores_pf": 176,
+     "drones_listados": 6293
+    }
+   ]
+  }
+ }
+}
