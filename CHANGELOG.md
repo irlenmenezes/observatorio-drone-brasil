@@ -3,7 +3,8 @@
 A versão sobe quando muda uma regra de contagem, normalização ou recorte. Base nova não muda a versão.
 Releases com um quarto número (ex.: 2026.11.1.1) trazem mudança de código, página ou rotina sem mudar o método.
 
-## Ainda sem release (26/12/2026) · método continua 2026.11.1
+## 2026.11.1.3 (26/12/2026) · método continua 2026.11.1
+Edições de 23/11 a 25/12/2026, checksums e melhorias da página. Nenhuma regra de contagem mudou.
 - Edições de 23/11, 30/11, 07/12, 14/12, 22/12 e 25/12/2026 em `dados/`, com os arquivos de movimento de cada uma, copiadas do que está publicado na página. O SHA-256 dos arquivos de origem dessas seis bases, da ANAC e do MAPA, está em `checksums.txt`. As edições de 22/12 e 25/12 usaram o mesmo arquivo do MAPA (de 20/12/2026), baixado duas vezes, por isso o hash se repete.
 - Texto da página: a resposta do topo dizia que o número "conta só cadastro vigente". O total sempre foi o de registros no arquivo da ANAC, que ainda traz alguns vencidos (114 nas bases de 22/12 e de 25/12/2026). O texto agora diz isso e mostra a quantidade; a nota da série e a metodologia foram ajustadas do mesmo jeito. Nenhuma contagem mudou.
 - `llms.txt` da página, novo: resumo em texto (Markdown) com o total, as perguntas e respostas, a série mensal, modelos, empresas por estado, peso, limites do dado e como citar. O `obs_build.py` gera a cada edição, com os mesmos dados da página, e a rotina publica junto e passa pela varredura de e-mail e telefone.
