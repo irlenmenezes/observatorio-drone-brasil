@@ -30,6 +30,7 @@ CANONICA = "https://irlenmenezes.com.br/observatorio-drone-brasil/"
 REPO = "https://github.com/irlenmenezes/observatorio-drone-brasil"  # codigo, edicoes e checksums
 DOI = "10.5281/zenodo.24311430"  # Zenodo, DOI de conceito (aponta sempre para a versao mais recente); 17/11/2026
 DOI_URL = "https://doi.org/" + DOI
+ICONE = "https://irlenmenezes.com.br/wp-content/uploads/2025/06/cropped-irlen_asterisco_aprimorado"  # o mesmo do site
 
 d = json.loads(DADOS.read_text(encoding="utf-8"))
 META, RES = d["meta"], d["resumo"]
@@ -782,7 +783,9 @@ _pf, _pj, _emp = RES["pf"], RES["pj"], RES["cnpjs"]
 _agro = next((n for r, n in ramos if r.lower().startswith("agric")), 0)
 UF_NOME = {"SP": "São Paulo", "MG": "Minas Gerais", "PR": "Paraná", "RJ": "Rio de Janeiro", "SC": "Santa Catarina",
            "RS": "Rio Grande do Sul", "GO": "Goiás", "MT": "Mato Grosso", "BA": "Bahia", "DF": "Distrito Federal",
-           "ES": "Espírito Santo", "PA": "Pará", "MS": "Mato Grosso do Sul", "PE": "Pernambuco", "CE": "Ceará"}
+           "ES": "Espírito Santo", "PA": "Pará", "MS": "Mato Grosso do Sul", "PE": "Pernambuco", "CE": "Ceará",
+           "RO": "Rondônia", "MA": "Maranhão", "TO": "Tocantins", "RN": "Rio Grande do Norte", "AM": "Amazonas",
+           "AL": "Alagoas", "SE": "Sergipe", "PB": "Paraíba", "PI": "Piauí", "RR": "Roraima", "AC": "Acre", "AP": "Amapá"}
 _u = [(UF_NOME.get(u, u), n) for u, n in uf_emp[:3]]
 _tm = modelos[0]
 if DIFF:
@@ -961,7 +964,7 @@ FAQ = [
      f"São {num(_pf)} em nome de pessoa física e {num(_pj)} em nome de {num(_emp)} empresas. "
      f"Este Observatório recalcula o número toda semana, a partir da base mais recente que a ANAC publica."),
     ("Quantos drones existem no Brasil, contando os que não têm cadastro?",
-     "Não há número oficial para isso. O que existe é o cadastro: aeronaves registradas e com cadastro vigente. "
+     "Não há número oficial para isso. O que existe é o cadastro: os registros do arquivo da ANAC, quase todos vigentes. "
      "Drone sem registro não aparece no arquivo da ANAC, e drone já aposentado continua contando até o cadastro vencer. "
      "Qualquer estimativa maior que o cadastro é cálculo de mercado, não registro."),
     ("Quantos drones agrícolas e de pulverização tem no Brasil?",
@@ -988,6 +991,13 @@ FAQ = [
      f"{num(sub250)} aeronaves, {pct(sub250 / T)} do cadastro, declaram peso máximo de decolagem de até 250 g. "
      f"O restante se divide em 250 g a 2 kg ({num(peso['250 g a 2 kg'])}), 2 a 25 kg ({num(peso['2 a 25 kg'])}) "
      f"e acima de 25 kg ({num(peso['Acima de 25 kg'])})."),
+    ("Qual estado tem mais drones no Brasil?",
+     f"Entre as empresas, {_u[0][0]}: {num(_u[0][1])} dos {num(sum(n for _, n in uf_emp))} CNPJs com estado identificado ({pct(_u[0][1] / sum(n for _, n in uf_emp))}) têm sede lá. "
+     f"Para o total não dá para responder, porque o arquivo da ANAC não informa o estado e o CPF vem mascarado. "
+     f"Sede também não diz onde o drone voa."),
+    ("Quantos cadastros de drone vencem nos próximos 12 meses?",
+     f"{num(soma12)} cadastros vencem nos 12 meses que começam em {rotulo_mes(venc12[0]['mes'])}, com pico em "
+     f"{rotulo_mes(venc_pico['mes'])} ({num(venc_pico['qtd'])}). O cadastro no SISANT vale 24 meses."),
     ("O que é o Observatório do Drone no Brasil?",
      "É um observatório de dados abertos sobre drones no Brasil, mantido por Irlen Menezes. Toda semana ele conta o "
      "cadastro de drones da ANAC (SISANT), cruza a frota agrícola com o registro do MAPA e a área plantada do IBGE "
@@ -1054,6 +1064,9 @@ CSS = """
    Direção: jornalismo de dados impresso, não dashboard. Papel, serifa nos títulos,
    mono nos números e rótulos, uma tinta e um acento. Nada de gradiente, vidro,
    sombra colorida ou ornamento. Fontes locais (fonts/). */
+/* 25/12/2026: fontes de reserva com a métrica das definitivas (sem salto de layout na troca) */
+@font-face{font-family:"Inter Reserva";src:local("Arial");ascent-override:90.49%;descent-override:22.56%;line-gap-override:0%;size-adjust:107.06%}
+@font-face{font-family:"Plex Reserva";src:local("Consolas");ascent-override:93.96%;descent-override:25.21%;line-gap-override:0%;size-adjust:109.1%}
 @font-face{font-family:"Big Shoulders Display";src:url(fonts/big-shoulders-display-800.woff2) format("woff2");font-weight:700 900;font-display:swap}
 @font-face{font-family:"IBM Plex Mono";src:url(fonts/ibm-plex-mono-400.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"IBM Plex Mono";src:url(fonts/ibm-plex-mono-500.woff2) format("woff2");font-weight:500;font-display:swap}
@@ -1068,9 +1081,9 @@ CSS = """
  --linkc:#1d5a8a;
  --r-n:#4d8c3e; --r-ne:#7f5500; --r-co:#a584dc; --r-se:#8e3a6e; --r-s:#008caa;
  --cond:"Big Shoulders Display","Barlow Condensed","Arial Narrow","Roboto Condensed",Impact,sans-serif;
- --serif:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
- --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
- --sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+ --serif:Inter,"Inter Reserva",system-ui,-apple-system,"Segoe UI",sans-serif;
+ --mono:"IBM Plex Mono","Plex Reserva",ui-monospace,Consolas,monospace;
+ --sans:Inter,"Inter Reserva",system-ui,-apple-system,"Segoe UI",sans-serif;
  color-scheme:light;
 }
 @media (prefers-color-scheme:dark){ :root:where(:not([data-theme=light])){__ESCURO__} }
@@ -1239,11 +1252,13 @@ footer p{margin:0 0 6px}
 .reg{margin:0;padding:0;list-style:none}
 .reg li{display:grid;grid-template-columns:minmax(96px,max-content) 1fr;gap:6px 18px;align-items:center;padding:12px 0;border-top:1px solid var(--grade)}
 .reg li:first-child{border-top:2px solid var(--ink)}
-.reg .rn{font-family:var(--cond);font-weight:800;font-size:44px;line-height:1;color:var(--c);white-space:nowrap}
+.reg .rn{font-family:var(--cond);font-weight:800;font-size:44px;line-height:1;color:color-mix(in srgb,var(--c) 82%,#000);white-space:nowrap}
 .reg li>div{min-width:0}
 .reg b{display:block;font-size:15px}
 .reg span{font-family:var(--mono);font-size:11px;color:var(--ink2);letter-spacing:.04em}
 .mapa-nota{font-family:var(--mono);font-size:11.5px;color:var(--mudo);margin:10px 0 0}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme=light])) .reg .rn{color:color-mix(in srgb,var(--c) 55%,#fff)}}
+:root[data-theme=dark] .reg .rn{color:color-mix(in srgb,var(--c) 55%,#fff)}
 @media(max-width:760px){.mapa{grid-template-columns:1fr}.reg li{grid-template-columns:1fr;gap:2px}.reg .rn{font-size:40px}.ficha{grid-template-columns:1fr;gap:2px}.ficha dd{overflow-wrap:anywhere;margin-bottom:10px}}
 /* ---------------------------------------------------------------- movimento */
 @keyframes preenche{from{width:0}to{width:var(--w)}}
@@ -1497,6 +1512,12 @@ html = f"""<!DOCTYPE html>
 <meta property="og:site_name" content="Irlen Menezes">
 <meta property="article:modified_time" content="{_hoje}">
 <link rel="alternate" type="application/json" href="observatorio-drone-brasil.json" title="Dados consolidados (JSON)">
+<link rel="alternate" type="text/plain" href="llms.txt" title="Resumo em texto desta edição">
+<link rel="icon" href="{ICONE}-32x32.png" sizes="32x32">
+<link rel="icon" href="{ICONE}-192x192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="{ICONE}-180x180.png">
+<link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/ibm-plex-mono-500.woff2" as="font" type="font/woff2" crossorigin>
 <script type="application/ld+json">{jsonld}</script>
 <style>{CSS}</style>
 </head>
@@ -1629,6 +1650,7 @@ html = f"""<!DOCTYPE html>
       <dt>Licença</dt><dd><a href="https://creativecommons.org/licenses/by/4.0/deed.pt-br" rel="license noopener">CC BY 4.0</a>: use, cite e linke</dd>
       <dt>Baixar</dt><dd><a href="{JSON_ATUAL}">dados consolidados desta edição (JSON)</a> ·
        <a href="observatorio-drone-brasil.json">edição corrente</a> ·
+       <a href="llms.txt">resumo em texto</a> ·
        <a href="{META.get('fonte_url', 'https://sistemas.anac.gov.br/dadosabertos/')}" rel="noopener">arquivo bruto na ANAC (CSV)</a></dd>
       <dt>Planilhas</dt><dd>{CSV_LINKS}<br><span class="mudo">CSV com ponto e vírgula, abre direto no Excel. Sempre a edição mais nova.</span></dd>
      </dl>
@@ -1736,6 +1758,10 @@ for v in ("hero-airspace.webm", "hero-airspace.mp4"):
     "<IfModule mod_expires.c>\nExpiresActive On\nExpiresDefault \"access plus 6 hours\"\n</IfModule>\n"
     "<IfModule mod_headers.c>\nHeader set Cache-Control \"public, max-age=21600\"\n</IfModule>\n"
     "</FilesMatch>\n"
+    '<FilesMatch "^llms\\.txt$">\n'
+    'ForceType "text/plain; charset=utf-8"\n'
+    "<IfModule mod_headers.c>\nHeader set Cache-Control \"public, max-age=21600\"\n</IfModule>\n"
+    "</FilesMatch>\n"
     '<FilesMatch "\\.csv$">\n'
     "ForceType text/csv\n"
     "<IfModule mod_headers.c>\nHeader set Cache-Control \"public, max-age=21600\"\n</IfModule>\n"
@@ -1776,6 +1802,62 @@ _csv("fabricantes", ["fabricante", "aeronaves", "pct_da_base"], [[f["marca"], f[
 _csv("ramos", ["ramo_declarado", "aeronaves", "pct_da_base"], [[r, n, _pc(n / T)] for r, n in ramos])
 _csv("peso", ["faixa_de_peso", "aeronaves", "pct_da_base"], [[ROTULO_PESO[k], peso[k], _pc(peso[k] / T)] for k in ORDEM_PESO])
 print(f"csv: {len(CSVS)} planilhas em {DESTINO / 'csv'}")
+
+# ------------------------------------------------ resumo em texto (25/12/2026)
+# llms.txt da pasta: os números da edição em Markdown, para assistente de IA e para quem quer só o texto.
+# Sai dos mesmos dados da página, então muda junto com a base.
+def _tab(cab, linhas):
+    return "\n".join(["| " + " | ".join(cab) + " |", "|" + "---|" * len(cab)]
+                     + ["| " + " | ".join(str(c) for c in ln) + " |" for ln in linhas])
+
+
+_llms = f"""# Observatório do Drone no Brasil
+
+> O Brasil tem {num(T)} drones cadastrados na ANAC, na base de {_data}: {num(_pf)} em nome de pessoa física e {num(_pj)} em nome de {num(_emp)} empresas. O número é o total de registros no arquivo SISANT da ANAC, incluídos {num(RES['vencidos'])} vencidos que ainda constam nele. Apuração semanal de Irlen Menezes, por contagem direta do arquivo público.
+
+- Página: {CANONICA}
+- Base da ANAC: {_data}. Processada em {data_br(META['processado_em'][:10])}. Método {META.get('versao_metodo', '')}.
+- Como citar: MENEZES, Irlen. Observatório do Drone no Brasil, base ANAC de {_data}. {CANONICA}. DOI: {DOI}
+- Licença: CC BY 4.0 (use, cite e linke). Não é um órgão do governo.
+
+## Perguntas e respostas
+
+""" + "\n\n".join(f"### {q}\n\n{a}" for q, a in FAQ) + f"""
+
+## Emissões por mês
+
+Emissão soma primeiro cadastro e renovação. A data é a validade menos 24 meses, porque a ANAC não publica a data do cadastro.
+
+{_tab(["Mês", "Emissões"], [[rotulo_mes(s["mes"]) + (" (parcial)" if s.get("parcial") else ""), num(s["novos"])] for s in serie])}
+
+## Modelos mais cadastrados
+
+{_tab(["Modelo", "Aeronaves", "% da base"], [[m["modelo"].title(), num(m["qtd"]), pct(m["qtd"] / T)] for m in modelos[:15]])}
+
+## Empresas com drone, por estado da sede
+
+{_tab(["Estado", "Empresas"], [[UF_NOME.get(u, u), num(n)] for u, n in uf_emp if u != "EX"])}
+
+## Peso máximo de decolagem
+
+{_tab(["Faixa", "Aeronaves", "% da base"], [[ROTULO_PESO[k], num(peso[k]), pct(peso[k] / T)] for k in ORDEM_PESO])}
+
+## O que estes números não dizem
+
+- Não dizem quantas pessoas têm drone: o CPF vem mascarado, então a conta é de aeronaves.
+- Não dizem quantos drones foram vendidos nem quantos voam sem cadastro.
+- Não dizem onde o drone opera: o estado é o da sede da empresa.
+- Diferença de total entre duas bases é saldo, não quantidade de drones novos.
+
+## Dados e código
+
+- [Dados consolidados, edição corrente (JSON)]({CANONICA}observatorio-drone-brasil.json)
+""" + "\n".join(f"- [Planilha: {rot} (CSV)]({CANONICA}csv/{arq}.csv)" for arq, rot in CSVS) + f"""
+- [Código, edições anteriores e checksums]({REPO})
+- [Versões arquivadas no Zenodo]({DOI_URL})
+- [Arquivo bruto do SISANT, na ANAC]({META.get('fonte_url', 'https://sistemas.anac.gov.br/dadosabertos/')})
+"""
+(DESTINO / "llms.txt").write_text(_llms, encoding="utf-8-sig", newline="\n")  # BOM: o servidor não manda o charset
 
 # changefreq weekly desde 20/11/2026 (a rotina roda toda segunda)
 (DESTINO / "sitemap.xml").write_text(

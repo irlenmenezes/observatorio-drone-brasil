@@ -117,7 +117,7 @@ PESSOAL = [("e-mail", re.compile(r"[\w.+-]+@[\w-]+\.[a-z]{2,}[\w.-]*", re.I)),
 def varre_saida():
     """Problemas de privacidade no que vai ser publicado (vazio = ok)."""
     probs = []
-    alvos = ([SAIDA / "index.html", SAIDA / "observatorio-drone-brasil.json"] + sorted((SAIDA / "dados").glob("*.json"))
+    alvos = ([SAIDA / "index.html", SAIDA / "observatorio-drone-brasil.json", SAIDA / "llms.txt"] + sorted((SAIDA / "dados").glob("*.json"))
              + sorted((SAIDA / "csv").glob("*.csv")))  # csv/ desde 20/11/2026
     for arq in alvos:
         if not arq.exists():
@@ -196,7 +196,7 @@ def main():
         RESUMO.write_text(f"{dt.datetime.now():%d/%m/%Y %H:%M}: base {nova} apurada e gerada em {SAIDA} (sem publicar).\n", encoding="utf-8")
         return 0
     # dados/ leva a edicao datada e o diff: cada base publicada fica conferivel depois
-    extras = [n for n in ("og", "selo.png", "csv", ".htaccess") if (SAIDA / n).exists()]  # 20/11/2026
+    extras = [n for n in ("og", "selo.png", "csv", "llms.txt", ".htaccess") if (SAIDA / n).exists()]  # 20/11/2026
     tarcmd = [TAR, "-C", str(SAIDA), "-cf", "-", "index.html", "observatorio-drone-brasil.json", "sitemap.xml", "dados", "irlen-mark.webp"] + extras
     # backup do index anterior; se ja existe um da mesma base (reprocessamento), nao sobrescreve
     bak = f"~/observatorio-index.bak_{nova.replace('-', '')}"

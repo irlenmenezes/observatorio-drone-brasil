@@ -2,8 +2,15 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24311430.svg)](https://doi.org/10.5281/zenodo.24311430)
 
-Apuração aberta e reproduzível do cadastro nacional de drones (SISANT/ANAC), publicada em
-**https://irlenmenezes.com.br/observatorio-drone-brasil/**.
+**Quantos drones tem no Brasil?** São 200.637 cadastrados na ANAC, na base de 25/12/2026:
+154.722 em nome de pessoa física e 45.915 em nome de 12.226 empresas. O número da semana está
+sempre em **https://irlenmenezes.com.br/observatorio-drone-brasil/**.
+
+O Observatório é uma apuração aberta e reproduzível do cadastro nacional de drones (SISANT/ANAC),
+feita por contagem direta do arquivo público.
+
+*In English: open, reproducible count of the drones registered with ANAC, Brazil's civil aviation
+authority. 200,637 aircraft as of 25 December 2026, with weekly editions, code and checksums.*
 
 Este repositório guarda o código que faz a apuração, os resultados consolidados de cada
 edição e o checksum de cada arquivo de origem usado. Qualquer pessoa consegue baixar os
@@ -195,7 +202,8 @@ Os JSONs em `dados/` são **consolidados e agregados**. Os arquivos brutos (o CS
 do MAPA) não são redistribuídos aqui: os registros individuais ficam nas fontes oficiais.
 
 A página também oferece as tabelas principais em CSV (separador `;`, vírgula decimal), refeitas
-a cada edição, na seção "Dados, versões e citação".
+a cada edição, na seção "Dados, versões e citação", e um resumo em texto da edição corrente em
+[`llms.txt`](https://irlenmenezes.com.br/observatorio-drone-brasil/llms.txt).
 
 ## Versões
 
