@@ -11,9 +11,21 @@ e696168e813bbbdf5a90bc08759e5ad03dca860d1e42b063c09b498bac3509e8  SISANT_2026-11
 26a3175e470fd18c54bf14ef0fd1630397aa7c99ba8e873eb49ef154be32c39a  SISANT_2026-11-12.csv
 a72a860f5b8d0d0b5c31eb751c184f8b1c61fe4b2420b25e562cc241fc8c2ec2  SISANT_2026-11-13.csv
 6545e216efafcf09b7bae0f8360770bfd82ac1e0c2fc39cd7b73c0f6e93dff8e  SISANT_2026-11-14.csv
+a801755cfbba8d142af748e93fb7e3f06ffe3bafcabeff43b444d4e037616e70  SISANT_2026-11-23.csv
+35d6951668a99af8184bd2b70a39c8e635eaabea60ec4b1b721b0291624bf89b  SISANT_2026-11-30.csv
+0da0d78a07efbc07d77179c8448ba42f2df96875c0720aae450009ba438cd40a  SISANT_2026-12-07.csv
+575975048e0209dff7a98c36fc7f049c3d818e329ac80aa1973deb0c31a311f4  SISANT_2026-12-14.csv
+6ae169474add9f4bd99c5844a819014437e5b7c5fa37f2d12a6f592e21b9cc53  SISANT_2026-12-22.csv
+a48b529ffa512884cfbaf4c6686541b77ff80302d6855921c1a94eea7de7c550  SISANT_2026-12-25.csv
 
 # SHA-256 do CSV de registro de aviação agrícola do MAPA (SIPEAGRO) usado na seção Agro.
 # O nome traz a data em que foi baixado. O arquivo tem e-mail, telefone e nome de pessoa física,
 # por isso não é redistribuído aqui. Fonte: https://dados.agricultura.gov.br/dataset/sipeagro
 
 8519967ba05a1e7037cf132062a75277a831750ced28a9677cddeabc217b5455  sipeagro_registro_2026-11-14.csv
+57de7cb1b0d45c48f23d034b5f361782330bdc3745717d7ac570fe9aeb95bc8e  sipeagro_registro_2026-11-23.csv
+61f3e3d5caa1d4f52cbd856c7af39c30edbf9e9877486a33ca3ff3385c3055d0  sipeagro_registro_2026-12-01.csv
+fbc8ef3be096e5cf4627a54f3d1650354d69c5bc7c00168a49f27dc9b229b248  sipeagro_registro_2026-12-07.csv
+8449dfd094079dc3bb6775f8b0fcbf965592db9c8eb1dc08272c8a60e5fec736  sipeagro_registro_2026-12-14.csv
+e10326a94ad017b9acd3a0f4ec8018179a032b3f029aebf5d7338492e6dca16b  sipeagro_registro_2026-12-22.csv
+e10326a94ad017b9acd3a0f4ec8018179a032b3f029aebf5d7338492e6dca16b  sipeagro_registro_2026-12-25.csv

@@ -12,7 +12,7 @@ mesmos arquivos nas fontes oficiais, rodar os mesmos scripts e chegar aos mesmos
 Desde 14/11/2026 o Observatório tem também uma seção Agro, que cruza os drones agrícolas da
 ANAC com o registro de aviação agrícola do MAPA e com a área plantada do IBGE.
 
-Edição corrente: **base ANAC de 22/12/2026, 199.996 registros, método 2026.11.1** (seção Agro
+Edição corrente: **base ANAC de 25/12/2026, 200.637 registros, método 2026.11.1** (seção Agro
 com o arquivo do MAPA de 20/12/2026 e a PAM 2025 do IBGE).
 
 ## Fontes
@@ -110,7 +110,7 @@ Todas declaradas na página, embaixo de cada gráfico. As que mais mudam o resul
 
 A pergunta é simples: quantos drones agrícolas cadastrados na ANAC aparecem no registro de
 aviação agrícola do MAPA, e onde estão as sedes de quem opera em relação a onde se planta.
-Na base de 22/12/2026 são 15.121 drones agrícolas vigentes na ANAC, e 31,5% deles aparecem
+Na base de 25/12/2026 são 15.151 drones agrícolas vigentes na ANAC, e 31,4% deles aparecem
 num registro ativo do MAPA.
 
 Como a conta é feita (`obs_agro.py`):
@@ -210,7 +210,7 @@ Código sob [MIT](LICENSE). Dados consolidados em `dados/` sob
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.pt-br): use, cite e linke.
 As fontes primárias são a ANAC, o MAPA e o IBGE (dados abertos).
 
-> MENEZES, Irlen. Observatório do Drone no Brasil, base ANAC de 22/12/2026. Apuração sobre
+> MENEZES, Irlen. Observatório do Drone no Brasil, base ANAC de 25/12/2026. Apuração sobre
 > o SISANT. Disponível em: https://irlenmenezes.com.br/observatorio-drone-brasil/.
 > DOI: 10.5281/zenodo.24311430
 

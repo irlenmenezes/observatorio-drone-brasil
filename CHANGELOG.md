@@ -4,8 +4,8 @@ A versão sobe quando muda uma regra de contagem, normalização ou recorte. Bas
 Releases com um quarto número (ex.: 2026.11.1.1) trazem mudança de código, página ou rotina sem mudar o método.
 
 ## Ainda sem release (26/12/2026) · método continua 2026.11.1
-- Edições de 23/11, 30/11, 07/12, 14/12 e 22/12/2026 em `dados/`, com os arquivos de movimento de cada uma, copiadas do que está publicado na página. O SHA-256 dos arquivos de origem dessas cinco bases ainda não está em `checksums.txt`.
-- Texto da página: a resposta do topo dizia que o número "conta só cadastro vigente". O total sempre foi o de registros no arquivo da ANAC, que ainda traz alguns vencidos (114 na base de 22/12/2026). O texto agora diz isso e mostra a quantidade; a nota da série e a metodologia foram ajustadas do mesmo jeito. Nenhuma contagem mudou.
+- Edições de 23/11, 30/11, 07/12, 14/12, 22/12 e 25/12/2026 em `dados/`, com os arquivos de movimento de cada uma, copiadas do que está publicado na página. O SHA-256 dos arquivos de origem dessas seis bases, da ANAC e do MAPA, está em `checksums.txt`. As edições de 22/12 e 25/12 usaram o mesmo arquivo do MAPA (de 20/12/2026), baixado duas vezes, por isso o hash se repete.
+- Texto da página: a resposta do topo dizia que o número "conta só cadastro vigente". O total sempre foi o de registros no arquivo da ANAC, que ainda traz alguns vencidos (114 nas bases de 22/12 e de 25/12/2026). O texto agora diz isso e mostra a quantidade; a nota da série e a metodologia foram ajustadas do mesmo jeito. Nenhuma contagem mudou.
 
 ## 2026.11.1.2 (21/11/2026) · método continua 2026.11.1
 Mudanças de página, código e rotina feitas entre 18 e 21/11/2026. Nenhuma regra de contagem mudou.
