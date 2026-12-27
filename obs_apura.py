@@ -25,6 +25,8 @@ import sys
 import unicodedata
 from pathlib import Path
 
+import obs_peso
+
 BASE = Path(__file__).parent
 ORIGEM = BASE / "SISANT_new.csv"
 SAIDA = BASE / "obs-drone.json"
@@ -202,6 +204,7 @@ ramos = collections.Counter()
 modelos = collections.Counter()
 fabricantes = collections.Counter()
 peso_faixa = collections.Counter()
+peso_250_exatos = 0
 cadastro_mes = collections.Counter()
 vencimento_mes = collections.Counter()
 vencidos = 0
@@ -243,8 +246,8 @@ with open(ORIGEM, encoding="utf-8-sig") as f:
         fabricantes[normaliza_marca(fab_bruto)] += 1
 
         p = float((row["PESO_MAXIMO_DECOLAGEM_KG"] or "0").replace(",", "."))
-        peso_faixa["Ate 250 g" if p < 0.25 else "250 g a 2 kg" if p < 2
-                   else "2 a 25 kg" if p < 25 else "Acima de 25 kg"] += 1
+        peso_faixa[obs_peso.faixa(p)] += 1
+        peso_250_exatos += p == 0.25
 
         doc = (row["CPF_CNPJ"] or "").strip()
         if doc.upper().startswith("CNPJ"):
@@ -356,6 +359,7 @@ top_operadores = [
 checagens = [
     ("PF + PJ = total", pf + pj == total),
     ("faixas de peso somam o total", sum(peso_faixa.values()) == total),
+    ("250 g exatos cabem na faixa de 250 g a 2 kg", 0 <= peso_250_exatos <= peso_faixa[obs_peso.MEDIA]),
     ("prefixos de matricula somam o total", sum(prefixo.values()) == total),
     ("ramos agrupados somam o total", sum(ramos.values()) == total),
     ("serie + descartados = total", sum(s["novos"] for s in serie) + descartados == total),
@@ -409,6 +413,8 @@ saida = {
     "modelos": [{"modelo": m, "qtd": n} for m, n in modelos_familia.most_common(30)],
     "fabricantes": [{"marca": m, "qtd": n} for m, n in fabricantes.most_common(12)],
     "peso": dict(peso_faixa),
+    "peso_250g_exatos": peso_250_exatos,
+    "peso_ate_250g": peso_faixa[obs_peso.LEVE] + peso_250_exatos,
     "concentracao": concentracao,
     "top_operadores": top_operadores,
     "uf": {

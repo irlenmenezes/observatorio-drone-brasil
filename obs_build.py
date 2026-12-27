@@ -18,6 +18,7 @@ from pathlib import Path
 
 BASE = Path(__file__).parent
 DADOS = BASE / "obs-drone.json"
+import obs_peso
 try:  # cartão de compartilhamento e selo (20/11/2026); precisa de Playwright + Chrome
     import obs_card
 except Exception:  # noqa: clone sem Playwright gera a página sem as imagens novas
@@ -32,7 +33,7 @@ DOI = "10.5281/zenodo.24311430"  # Zenodo, DOI de conceito (aponta sempre para a
 DOI_URL = "https://doi.org/" + DOI
 ICONE = "https://irlenmenezes.com.br/wp-content/uploads/2025/06/cropped-irlen_asterisco_aprimorado"  # o mesmo do site
 
-d = json.loads(DADOS.read_text(encoding="utf-8"))
+d = obs_peso.normaliza(json.loads(DADOS.read_text(encoding="utf-8")))
 META, RES = d["meta"], d["resumo"]
 # comparacao entre as duas ultimas bases (obs_diff.py). Opcional: sem duas
 # bases guardadas a secao "movimento" simplesmente nao entra.
@@ -263,15 +264,18 @@ ROTULO_RAMO = {"Agricola / pulverizacao": "Agrícola / pulverização",
                "Fiscalizacao e orgaos estatais": "Fiscalização e órgãos estatais"}
 ramos = [(ROTULO_RAMO.get(r, r), n) for r, n in d["ramos"].items()]
 peso = d["peso"]
-ORDEM_PESO = ["Ate 250 g", "250 g a 2 kg", "2 a 25 kg", "Acima de 25 kg"]
-ROTULO_PESO = {"Ate 250 g": "Até 250 g", "250 g a 2 kg": "250 g a 2 kg",
-               "2 a 25 kg": "2 a 25 kg", "Acima de 25 kg": "Acima de 25 kg"}
+# 250 g exatos em linha própria (27/12/2026): o corte da ANAC é "até 250 g", com os 250 incluídos
+exatos250 = d["peso_250g_exatos"]
+FAIXAS_PESO = [("Abaixo de 250 g", peso[obs_peso.LEVE]), ("250 g exatos", exatos250),
+               ("Mais de 250 g a 2 kg", peso[obs_peso.MEDIA] - exatos250),
+               ("2 a 25 kg", peso[obs_peso.GRANDE]), ("25 kg ou mais", peso[obs_peso.PESADA])]
+assert sum(n for _, n in FAIXAS_PESO) == d["resumo"]["total"], "faixas de peso nao somam o total"
 prefixo = d["uso"]["prefixo"]
 conc = d["concentracao"]
 
 T = RES["total"]
 dji = next(f for f in fabs if f["marca"] == "DJI")
-sub250 = peso["Ate 250 g"]
+ate250 = d["peso_ate_250g"]
 recreativo = prefixo.get("PR", 0)
 nao_recreativo = prefixo.get("PP", 0)
 avancado = prefixo.get("PS", 0)
@@ -348,7 +352,7 @@ if DIFF:
     novos_cod, renov, saidas = DIFF["codigos_novos"], DIFF["renovacoes"], DIFF["saidas"]
     recad = DIFF["recadastros_mesma_serie"]
     de, ate = data_br(DIFF["base_anterior"]), data_br(DIFF["base_atual"])
-    sub250_novos = DIFF["novos_por_peso"].get("Ate 250 g", 0)
+    ate250_novos = DIFF["novos_por_peso"].get(obs_peso.LEVE, 0) + DIFF["novos_250g_exatos"]
     mov = [("Códigos novos no arquivo", novos_cod, "s1"),
            ("Renovações (mesmo código, validade nova)", renov, "s3"),
            ("Saídas (código que sumiu do arquivo)", saidas, "s2")]
@@ -381,7 +385,7 @@ if DIFF:
              f"têm o mesmo número de série de um código que saiu, isto é, a mesma aeronave voltou com "
              f"código diferente ({num(DIFF['recadastros_mesmo_dono'])} com o mesmo dono, o resto trocou "
              f"de dono). Descontados esses, são {num(DIFF['aeronaves_novas'])} aeronaves novas no arquivo. "
-             f"Dos códigos novos, {num(sub250_novos)} ({pct(sub250_novos / novos_cod)}) pesam até 250 g e "
+             f"Dos códigos novos, {num(ate250_novos)} ({pct(ate250_novos / novos_cod)}) declaram até 250 g e "
              f"{num(DIFF['novos_pf'])} ({pct(DIFF['novos_pf'] / novos_cod)}) estão em nome de pessoa física. "
              f"Os {num(DIFF['linhas_atual'] - DIFF['codigos_atual'])} códigos repetidos do arquivo contam uma vez aqui.",
         tabela_html=tabela(
@@ -557,21 +561,25 @@ secoes.append(bloco(
     etiqueta="Pela matrícula"
 ))
 
-peso_cores = ["o1", "o2", "o3", "o4"]
+peso_cores = ["o1", "o1", "o2", "o3", "o4"]  # as duas primeiras formam o "até 250 g"
 secoes.append(bloco(
     "peso",
-    "O peso da frota e o fim da isenção",
-    f"{num(sub250)} aeronaves pesam até 250 g, {pct(sub250 / T)} do cadastro. Esse grupo já foi "
-    f"dispensado de cadastro e não é mais: desde 1º de julho de 2026 todo drone precisa de "
-    f"registro, independente do peso.",
+    "O peso da frota e a regra dos 250 g",
+    f"{num(ate250)} aeronaves declaram até 250 g, {pct(ate250 / T)} do cadastro. A ANAC dispensa "
+    f"esse grupo do cadastro quando o voo fica até 120 metros de altura e à vista do piloto. Na prática "
+    f"muito voo leve acaba precisando dele: desde 1º de julho de 2026 o DECEA pede autorização no "
+    f"SARPAS também para drone de até 250 g, e o SARPAS puxa a aeronave do SISANT.",
     # faixa de peso é dimensão ORDENADA, então rampa ordinal (claro→escuro) e
     # sem numeração de ranking: a ordem aqui é o peso, não o tamanho da barra
-    barras_h([(ROTULO_PESO[k], peso[k]) for k in ORDEM_PESO], total_ref=T,
+    barras_h(FAIXAS_PESO, total_ref=T,
              ranking=False, cores=peso_cores),
-    nota="Faixas montadas sobre o peso máximo de decolagem declarado. A faixa acima de 25 kg é "
+    nota=f"Faixas montadas sobre o peso máximo de decolagem declarado pelo dono. São {num(exatos250)} registros "
+         "com 250 g exatos; o arquivo não diz se é o peso medido ou um valor arredondado. A dispensa está no "
+         "RBAC 100, item 100.1(e), da ANAC; a autorização de voo, na ICA 100-40, arts. 19 e 53, do DECEA. "
+         "A faixa de 25 kg ou mais é "
          "quase toda drone agrícola de pulverização, que puxa a média para cima e responde por "
          "boa parte da frota profissional pesada.",
-    etiqueta="Regra nova de 2026"
+    etiqueta="Peso declarado"
 ))
 
 top_ops = d["top_operadores"][:10]
@@ -988,9 +996,9 @@ FAQ = [
      f"{_mov} O pico da série foi de {num(pico['novos'])} emissões em {rotulo_mes(pico['mes'])}. "
      f"Emissão soma primeiro cadastro e renovação."),
     ("Quantos drones têm até 250 g?",
-     f"{num(sub250)} aeronaves, {pct(sub250 / T)} do cadastro, declaram peso máximo de decolagem de até 250 g. "
-     f"O restante se divide em 250 g a 2 kg ({num(peso['250 g a 2 kg'])}), 2 a 25 kg ({num(peso['2 a 25 kg'])}) "
-     f"e acima de 25 kg ({num(peso['Acima de 25 kg'])})."),
+     f"{num(ate250)} aeronaves, {pct(ate250 / T)} do cadastro, declaram peso máximo de decolagem de até 250 g: "
+     f"{num(FAIXAS_PESO[0][1])} abaixo disso e {num(exatos250)} com 250 g exatos. O restante se divide em mais de "
+     f"250 g a 2 kg ({num(FAIXAS_PESO[2][1])}), 2 a 25 kg ({num(FAIXAS_PESO[3][1])}) e 25 kg ou mais ({num(FAIXAS_PESO[4][1])})."),
     ("Qual estado tem mais drones no Brasil?",
      f"Entre as empresas, {_u[0][0]}: {num(_u[0][1])} dos {num(sum(n for _, n in uf_emp))} CNPJs com estado identificado ({pct(_u[0][1] / sum(n for _, n in uf_emp))}) têm sede lá. "
      f"Para o total não dá para responder, porque o arquivo da ANAC não informa o estado e o CPF vem mascarado. "
@@ -1715,13 +1723,19 @@ for e in sorted(set(EDICOES) | {META["data_base"]}):
             _ed["agro"] = AGRO
         _dest.write_text(json.dumps(_ed, ensure_ascii=False, indent=1), encoding="utf-8")
     elif _ag.exists():  # edicao antiga que teve secao agro: o arquivo datado guarda as duas partes
-        _ed = json.loads((BASE / f"obs-drone-{e}.json").read_text(encoding="utf-8"))
+        _ed = obs_peso.normaliza(json.loads((BASE / f"obs-drone-{e}.json").read_text(encoding="utf-8")))
         _ed["agro"] = json.loads(_ag.read_text(encoding="utf-8"))
         _dest.write_text(json.dumps(_ed, ensure_ascii=False, indent=1), encoding="utf-8")
     else:
-        shutil.copy(BASE / f"obs-drone-{e}.json", _dest)
+        _ed = obs_peso.normaliza(json.loads((BASE / f"obs-drone-{e}.json").read_text(encoding="utf-8")))
+        _dest.write_text(json.dumps(_ed, ensure_ascii=False, indent=1), encoding="utf-8")
 if DIFF:
     shutil.copy(DIFF_ARQ, DESTINO / "dados" / f"movimento-{DIFF['base_anterior']}-a-{DIFF['base_atual']}.json")
+for _mv in (DESTINO / "dados").glob("movimento-*.json"):  # edições antigas: só o nome das faixas
+    _m = json.loads(_mv.read_text(encoding="utf-8"))
+    if set(_m.get("novos_por_peso", {})) & set(obs_peso.NOMES_ANTIGOS):
+        _m["novos_por_peso"] = obs_peso.renomeia(_m["novos_por_peso"])
+        _mv.write_text(json.dumps(_m, ensure_ascii=False, indent=1), encoding="utf-8")
 
 # fontes locais (20/09/2026)
 if (BASE / "obs-irlen-mark.webp").exists():  # marca do autor: fica fora do repositório público
@@ -1790,7 +1804,7 @@ def _csv(nome, cab, linhas):
 _csv("resumo", ["indicador", "valor"], [
     ["aeronaves_cadastradas", T], ["aeronaves_em_cpf", RES["pf"]], ["aeronaves_em_cnpj", RES["pj"]],
     ["empresas_com_drone", RES["cnpjs"]], ["aeronaves_dji", dji["qtd"]], ["pct_dji", _pc(dji["qtd"] / T, 1)],
-    ["aeronaves_ate_250g", sub250], ["pct_ate_250g", _pc(sub250 / T, 1)],
+    ["aeronaves_ate_250g", ate250], ["pct_ate_250g", _pc(ate250 / T, 1)], ["aeronaves_250g_exatos", exatos250],
     ["registros_no_arquivo_anac", META["registros"]]])
 _csv("serie-mensal", ["mes", "emissoes", "acumulado_no_periodo", "mes_parcial"],
      [[s["mes"], s["novos"], s["acumulado"], "sim" if s.get("parcial") else "nao"] for s in serie])
@@ -1800,7 +1814,7 @@ _csv("empresas-por-uf", ["uf", "empresas", "pct_empresas", "frota", "frota_sem_s
 _csv("modelos", ["modelo", "aeronaves", "pct_da_base"], [[m["modelo"].title(), m["qtd"], _pc(m["qtd"] / T)] for m in modelos])
 _csv("fabricantes", ["fabricante", "aeronaves", "pct_da_base"], [[f["marca"], f["qtd"], _pc(f["qtd"] / T)] for f in fabs])
 _csv("ramos", ["ramo_declarado", "aeronaves", "pct_da_base"], [[r, n, _pc(n / T)] for r, n in ramos])
-_csv("peso", ["faixa_de_peso", "aeronaves", "pct_da_base"], [[ROTULO_PESO[k], peso[k], _pc(peso[k] / T)] for k in ORDEM_PESO])
+_csv("peso", ["faixa_de_peso", "aeronaves", "pct_da_base"], [[r, n, _pc(n / T)] for r, n in FAIXAS_PESO])
 print(f"csv: {len(CSVS)} planilhas em {DESTINO / 'csv'}")
 
 # ------------------------------------------------ resumo em texto (25/12/2026)
@@ -1840,7 +1854,7 @@ Emissão soma primeiro cadastro e renovação. A data é a validade menos 24 mes
 
 ## Peso máximo de decolagem
 
-{_tab(["Faixa", "Aeronaves", "% da base"], [[ROTULO_PESO[k], num(peso[k]), pct(peso[k] / T)] for k in ORDEM_PESO])}
+{_tab(["Faixa", "Aeronaves", "% da base"], [[r, num(n), pct(n / T)] for r, n in FAIXAS_PESO])}
 
 ## O que estes números não dizem
 

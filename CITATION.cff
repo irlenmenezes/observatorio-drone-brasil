@@ -8,8 +8,8 @@ authors:
     affiliation: "Independente"
     orcid: "https://orcid.org/0009-0001-7988-0340"
 doi: 10.5281/zenodo.24311430
-version: "2026.11.1.3"
-date-released: "2026-12-26"
+version: "2026.11.1.4"
+date-released: "2026-12-27"
 url: "https://irlenmenezes.com.br/observatorio-drone-brasil/"
 repository-code: "https://github.com/irlenmenezes/observatorio-drone-brasil"
 license: MIT

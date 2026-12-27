@@ -22,8 +22,8 @@
  "novos_pf": 6324,
  "novos_por_peso": {
   "250 g a 2 kg": 3615,
-  "Ate 250 g": 3364,
-  "Acima de 25 kg": 659,
+  "Abaixo de 250 g": 3364,
+  "25 kg ou mais": 659,
   "2 a 25 kg": 174
  },
  "metodo": "Comparacao pelo CODIGO_AERONAVE entre dois snapshots do arquivo SISANT. Codigo novo = ausente na base anterior. Renovacao = mesmo codigo com DATA_VALIDADE diferente. Saida = codigo presente antes e ausente agora (vencido, cancelado ou transferido; o arquivo nao diz qual). Recadastro = codigo novo cujo NUMERO_SERIE e o mesmo de um codigo que saiu. Codigos repetidos no arquivo contam uma vez."

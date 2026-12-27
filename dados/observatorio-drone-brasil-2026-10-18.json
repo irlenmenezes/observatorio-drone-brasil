@@ -481,8 +481,8 @@
  ],
  "peso": {
   "250 g a 2 kg": 121421,
-  "Ate 250 g": 45520,
-  "Acima de 25 kg": 14379,
+  "Abaixo de 250 g": 45520,
+  "25 kg ou mais": 14379,
   "2 a 25 kg": 8743
  },
  "concentracao": [
@@ -784,5 +784,7 @@
   "MM1A": "SPARK",
   "M4E": "MATRICE 4E",
   "U11X": "MAVIC AIR"
- }
+ },
+ "peso_250g_exatos": 51634,
+ "peso_ate_250g": 97154
 }

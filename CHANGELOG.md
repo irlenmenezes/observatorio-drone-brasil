@@ -3,6 +3,15 @@
 A versão sobe quando muda uma regra de contagem, normalização ou recorte. Base nova não muda a versão.
 Releases com um quarto número (ex.: 2026.11.1.1) trazem mudança de código, página ou rotina sem mudar o método.
 
+## 2026.11.1.4 (27/12/2026) · método continua 2026.11.1
+Correção no nome das faixas de peso e no texto sobre cadastro. Nenhuma contagem por faixa mudou.
+- Faixas de peso: "Até 250 g" contava só quem declara menos de 250 g, e "Acima de 25 kg" incluía quem declara 25 kg exatos. Os nomes passam a ser "Abaixo de 250 g" e "25 kg ou mais", na página e nos JSON.
+- Número que faltava: os registros com 250 g exatos (50.501 na base de 25/12/2026) ganham linha própria na página, no `llms.txt` e em `csv/peso.csv`. Somados aos 53.075 abaixo de 250 g, são 103.576 aeronaves de até 250 g, 51,6% do cadastro. A página dizia 53.075 (26,5%).
+- JSON das edições: campos novos `peso_250g_exatos` e `peso_ate_250g`. As edições em `dados/` foram regravadas com os nomes certos e os dois campos, e os arquivos de movimento com os nomes certos. Os totais e as demais contagens são os mesmos. **Quem lê a chave `Ate 250 g` ou `Acima de 25 kg` precisa trocar o nome.** A partir da edição de 25/12/2026, o movimento traz também `novos_250g_exatos`.
+- `csv/resumo.csv`: `aeronaves_ate_250g` e `pct_ate_250g` agora incluem os 250 g exatos; entrou `aeronaves_250g_exatos`.
+- Regra do cadastro: a página dizia que desde 1º de julho de 2026 todo drone precisa de registro, independente do peso. Está errado. A ANAC dispensa do cadastro o drone de até 250 g em voo de até 120 metros e à vista do piloto (RBAC 100, 100.1(e)). O que passou a valer para o drone leve foi o pedido de autorização no SARPAS, do DECEA (ICA 100-40, arts. 19 e 53), e o SARPAS puxa a aeronave do SISANT.
+- `obs_peso.py`, novo: nomes e cortes das faixas num lugar só, usados pela apuração, pelo movimento e pela página. `obs-peso-250.json` guarda a quantidade com 250 g exatos em cada base.
+
 ## 2026.11.1.3 (26/12/2026) · método continua 2026.11.1
 Edições de 23/11 a 25/12/2026, checksums e melhorias da página. Nenhuma regra de contagem mudou.
 - Edições de 23/11, 30/11, 07/12, 14/12, 22/12 e 25/12/2026 em `dados/`, com os arquivos de movimento de cada uma, copiadas do que está publicado na página. O SHA-256 dos arquivos de origem dessas seis bases, da ANAC e do MAPA, está em `checksums.txt`. As edições de 22/12 e 25/12 usaram o mesmo arquivo do MAPA (de 20/12/2026), baixado duas vezes, por isso o hash se repete.

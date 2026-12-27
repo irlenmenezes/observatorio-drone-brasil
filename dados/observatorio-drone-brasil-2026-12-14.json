@@ -488,8 +488,8 @@
   }
  ],
  "peso": {
-  "Acima de 25 kg": 15177,
-  "Ate 250 g": 51584,
+  "25 kg ou mais": 15177,
+  "Abaixo de 250 g": 51584,
   "250 g a 2 kg": 122659,
   "2 a 25 kg": 8872
  },
@@ -791,6 +791,8 @@
   "M4E": "MATRICE 4E",
   "M4T": "MATRICE 4T"
  },
+ "peso_250g_exatos": 50686,
+ "peso_ate_250g": 102270,
  "agro": {
   "meta": {
    "titulo": "Seção Agro: drones agrícolas na ANAC x registro de aviação agrícola do MAPA x área plantada do IBGE",

@@ -485,8 +485,8 @@
  ],
  "peso": {
   "250 g a 2 kg": 121487,
-  "Acima de 25 kg": 14614,
-  "Ate 250 g": 46880,
+  "25 kg ou mais": 14614,
+  "Abaixo de 250 g": 46880,
   "2 a 25 kg": 8783
  },
  "concentracao": [
@@ -786,5 +786,7 @@
   "DF1A0424": "FLIP",
   "CZ3SCL": "AIR 3S",
   "M4E": "MATRICE 4E"
- }
+ },
+ "peso_250g_exatos": 51375,
+ "peso_ate_250g": 98255
 }

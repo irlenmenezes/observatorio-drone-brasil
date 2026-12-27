@@ -22,6 +22,8 @@ import json
 import sys
 from pathlib import Path
 
+from obs_peso import faixa
+
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 HERE = Path(__file__).parent
 SNAP = HERE / "snapshots"
@@ -50,10 +52,6 @@ def le(caminho):
             regs[cod] = (val, p, (r.get("NUMERO_SERIE") or "").strip().upper(),
                          (r.get("CPF_CNPJ") or "").strip())
     return regs, linhas
-
-
-def faixa(p):
-    return "Ate 250 g" if p < 0.25 else "250 g a 2 kg" if p < 2 else "2 a 25 kg" if p < 25 else "Acima de 25 kg"
 
 
 def main():
@@ -115,6 +113,7 @@ def main():
         "renovacoes_por_dia": round(len(renovados) / dias, 1) if dias else None,
         "novos_pf": pf_novos,
         "novos_por_peso": dict(peso_novos),
+        "novos_250g_exatos": sum(1 for c in novos if B[c][1] == 0.25),
         "metodo": "Comparacao pelo CODIGO_AERONAVE entre dois snapshots do arquivo SISANT. "
                   "Codigo novo = ausente na base anterior. Renovacao = mesmo codigo com "
                   "DATA_VALIDADE diferente. Saida = codigo presente antes e ausente agora (vencido, "

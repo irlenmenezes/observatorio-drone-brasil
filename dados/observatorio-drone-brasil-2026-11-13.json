@@ -486,8 +486,8 @@
  "peso": {
   "250 g a 2 kg": 121728,
   "2 a 25 kg": 8803,
-  "Ate 250 g": 48029,
-  "Acima de 25 kg": 14773
+  "Abaixo de 250 g": 48029,
+  "25 kg ou mais": 14773
  },
  "concentracao": [
   {
@@ -787,6 +787,8 @@
   "M4E": "MATRICE 4E",
   "U11X": "MAVIC AIR"
  },
+ "peso_250g_exatos": 51248,
+ "peso_ate_250g": 99277,
  "agro": {
   "meta": {
    "titulo": "Seção Agro: drones agrícolas na ANAC x registro de aviação agrícola do MAPA x área plantada do IBGE",

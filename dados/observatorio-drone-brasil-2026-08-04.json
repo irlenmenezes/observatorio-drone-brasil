@@ -451,8 +451,8 @@
  "peso": {
   "250 g a 2 kg": 119468,
   "2 a 25 kg": 8478,
-  "Acima de 25 kg": 13419,
-  "Ate 250 g": 36266
+  "25 kg ou mais": 13419,
+  "Abaixo de 250 g": 36266
  },
  "concentracao": [
   {
@@ -751,5 +751,7 @@
   "CZ3SCL": "AIR 3S",
   "MM1A": "SPARK",
   "U11X": "MAVIC AIR"
- }
+ },
+ "peso_250g_exatos": 52192,
+ "peso_ate_250g": 88458
 }

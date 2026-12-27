@@ -21,8 +21,8 @@
  "renovacoes_por_dia": 65.5,
  "novos_pf": 6718,
  "novos_por_peso": {
-  "Ate 250 g": 3520,
-  "Acima de 25 kg": 827,
+  "Abaixo de 250 g": 3520,
+  "25 kg ou mais": 827,
   "250 g a 2 kg": 3383,
   "2 a 25 kg": 382
  },

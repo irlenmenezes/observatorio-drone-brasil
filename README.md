@@ -183,6 +183,7 @@ Nada disso sai daqui:
 | Arquivo | O que é |
 |---|---|
 | `obs_apura.py` | Lê o CSV e gera `obs-drone.json` com todos os recortes. Versão do método e histórico ficam aqui. |
+| `obs_peso.py` | Nomes e cortes das faixas de peso, e a contagem de quem declara 250 g exatos (guardada em `obs-peso-250.json`). |
 | `obs_diff.py` | Compara a base atual com a base arquivada de cerca de 30 dias antes, por `CODIGO_AERONAVE`. |
 | `obs_build.py` | Gera a página estática (SVG inline, tabela por seção, gráfico de abertura animado só com CSS, JSON-LD com Dataset e perguntas frequentes, barra inferior no celular), a pasta `dados/` e as planilhas em `csv/`. |
 | `obs_card.py` | Gera o cartão de compartilhamento (`og:image`, com a data da base no nome) e o selo `selo.png` que outros sites podem colar. Opcional: usa o Playwright com o Chrome. |
