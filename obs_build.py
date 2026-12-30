@@ -193,10 +193,15 @@ def bloco(id_, titulo, chapeu, corpo, nota=None, tabela_html=None,
     t = (f'<details><summary><span>{rotulo_tab}</span></summary>{tabela_html}</details>'
          ) if tabela_html else ""
     tag = f'<span class="sec-tag">{esc(etiqueta)}</span>' if etiqueta else ""
+    planilha = {"crescimento": "serie-mensal", "vencimentos": "vencimentos", "estados": "empresas-por-uf",
+                "modelos": "modelos", "fabricantes": "fabricantes", "atividade": "ramos", "peso": "peso",
+                "agro-estados": "agro-estados", "agro-municipios": "agro-municipios"}.get(id_)
+    recursos = (f'<p class="sec-recursos"><a href="csv/{planilha}.csv" download>Baixar tabela (CSV)</a>'
+                ' · <a href="#dados">Fontes e edição</a></p>') if planilha else ""
     return (f'<section id="{id_}" class="sec">'
             f'<div class="sec-h"><span class="sec-n">{_contador[0]:02d}</span>'
             f'<div class="sec-t"><h2>{titulo}</h2>{tag}<p class="chapeu">{chapeu}</p></div></div>'
-            f'<div class="sec-c">{corpo}{n}{t}</div></section>')
+            f'<div class="sec-c">{corpo}{n}{t}{recursos}</div></section>')
 
 
 
@@ -213,6 +218,9 @@ MESES_SLUG = {"marco": "março"}
 def _boletim_mais_recente():
     import re as _re, html as _h, urllib.request as _u
     padrao = _re.compile(r"^drones-no-brasil-([a-z]+)-(\d{4})-\d+-mil-cadastrados-anac-sisant-numeros$")
+    if os.environ.get("OBS_BOLETIM_OFFLINE"):
+        s, t = BOLETIM_PADRAO
+        return s, t, padrao.match(s).group(1)
     try:
         req = _u.Request("https://irlenmenezes.com.br/wp-json/wp/v2/posts?search=cadastrados%20sisant"
                          "&per_page=40&orderby=date&order=desc&_fields=slug,title",
@@ -238,10 +246,22 @@ print(f"boletim linkado: {BOL_SLUG}")
 
 # ------------------------------------------------------------------ conteudo
 serie = d["serie"]
-parciais = {s["mes"] for s in serie if s.get("parcial")}
-completos = [s for s in serie if not s.get("parcial")]
+# O primeiro mês da janela retroativa também é truncado: os registros que
+# venceram/saíram já não estão neste arquivo. Não compará-lo com mês cheio.
+mes_limite = serie[0]["mes"]
+parciais = {s["mes"] for s in serie if s.get("parcial")} | {mes_limite}
+completos = [s for s in serie if s["mes"] not in parciais]
 pico = max(completos, key=lambda s: s["novos"])
-primeiro = completos[0]
+
+
+def status_mes(s):
+    if s["mes"] == mes_limite:
+        return "borda da janela"
+    if s.get("parcial"):
+        return "parcial na data da base"
+    return "mês completo"
+
+
 mes_parcial = next((s for s in serie if s.get("parcial")), None)
 ritmo = mes_parcial["novos"] / mes_parcial["dias"] if mes_parcial else 0
 
@@ -318,10 +338,9 @@ secoes = []
 secoes.append(bloco(
     "crescimento",
     "Quantos drones entram no cadastro por mês",
-    f"O cadastro brasileiro saiu de {num(primeiro['novos'])} emissões em "
-    f"{rotulo_mes(primeiro['mes'])} para {num(pico['novos'])} em {rotulo_mes(pico['mes'])}, "
-    f"o maior volume da série. São {pct(pico['novos'] / primeiro['novos'] - 1, 0)} de aumento "
-    f"em {len(completos)} meses.",
+    f"Na base de {data_br(META['data_base'])}, {rotulo_mes(pico['mes'])} reúne o maior volume de "
+    f"emissões estimadas entre os meses completos: {num(pico['novos'])}. "
+    "São registros ainda presentes no arquivo, não vendas nem uma medida do crescimento do mercado.",
     # o mes corrente fica fora do grafico: 4 dias ao lado de meses fechados
     # desenharia um despencar que nao aconteceu. O numero vai no texto e na tabela.
     colunas(completos, "mes", "novos", destaque=pico["mes"],
@@ -330,18 +349,20 @@ secoes.append(bloco(
     nota="A ANAC não publica a data do cadastro, só a validade. Como a validade é de 24 meses, "
          "a data de emissão é a validade menos 24 meses, e o script confere essa premissa antes "
          "de usar. Cada barra conta <strong>emissões</strong>: primeiro cadastro e renovação "
-         f"entram juntos. A série começa em {rotulo_mes(serie[0]['mes'])} porque o arquivo lista "
-         "quase só cadastro vigente, então mês mais antigo que isso apareceria vazio por construção, "
-         f"não por falta de mercado. O gráfico vai até o último mês fechado: "
-         f"{rotulo_mes(mes_parcial['mes'])} tem {num(mes_parcial['novos'])} emissões em "
-         f"{mes_parcial['dias']} dias, ritmo de {num(round(ritmo))} por dia, e entra só na tabela "
-         "para não desenhar uma queda que não existe.",
+         "entram juntos. A série descreve a coorte de registros sobreviventes no arquivo desta edição: "
+         "registros vencidos, cancelados ou renovados podem desaparecer de meses anteriores entre edições. "
+         f"{rotulo_mes(mes_limite)} é a borda inicial truncada pela janela de validade de 24 meses, "
+         "não um mês inteiro de mercado. O gráfico exclui essa borda e o mês corrente incompleto; "
+         "ambos aparecem identificados na tabela. Não é uma série histórica de vendas nem de estoque por mês."
+         + (f" Até {data_br(META['data_base'])}, {rotulo_mes(mes_parcial['mes'])} tem "
+            f"{num(mes_parcial['novos'])} registros com emissão estimada no mês em {mes_parcial['dias']} dias."
+            if mes_parcial else ""),
     tabela_html=tabela(
         ["Mês", "Emissões", "Acumulado no período"],
-        [[rotulo_mes(s["mes"]) + (" (parcial)" if s.get("parcial") else ""),
+        [[rotulo_mes(s["mes"]) + (f" ({status_mes(s)})" if s["mes"] in parciais else ""),
           num(s["novos"]), num(s["acumulado"])] for s in serie],
-        f"Emissões de cadastro SISANT por mês. Fonte: ANAC, base de {data_br(META['data_base'])}."),
-    etiqueta="Série de 24 meses"
+        f"Emissões estimadas dos registros presentes no SISANT, por mês. Fonte: ANAC, base de {data_br(META['data_base'])}."),
+    etiqueta="Janela da base atual"
 ))
 
 if DIFF:
@@ -365,10 +386,10 @@ if DIFF:
     secoes.append(bloco(
         "movimento",
         f"O que entrou e o que saiu em {dias} dias",
-        f"Entre {de} e {ate} o arquivo cresceu {num(saldo)} registros, mas esse número é um saldo. "
+        f"Entre {de} e {ate}, o saldo de códigos únicos foi {num(saldo) if saldo < 0 else '+' + num(saldo)}. "
         f"Entraram {num(novos_cod)} códigos novos e saíram {num(saidas)}; outros {num(renov)} "
-        f"cadastros foram renovados. Todo dia entram cerca de {num(round(novos_cod / dias))} "
-        f"aeronaves e saem {num(round(saidas / dias))}." + BOL_FRASE,
+        f"códigos tiveram a validade adiantada. São movimentos do cadastro, não de compra e venda."
+        + BOL_FRASE,
         mov_html,
         nota=f"Comparação código a código (CODIGO_AERONAVE) entre os dois arquivos guardados, de "
              f"{de} e {ate}, {dias} dias"
@@ -384,7 +405,8 @@ if DIFF:
              f"o arquivo não diz qual). Código novo não é sempre drone novo: {num(recad)} dos códigos novos "
              f"têm o mesmo número de série de um código que saiu, isto é, a mesma aeronave voltou com "
              f"código diferente ({num(DIFF['recadastros_mesmo_dono'])} com o mesmo dono, o resto trocou "
-             f"de dono). Descontados esses, são {num(DIFF['aeronaves_novas'])} aeronaves novas no arquivo. "
+             f"de dono). Após descontar os recadastros reconhecidos, restam {num(DIFF['aeronaves_novas'])} códigos de entrada "
+             "sem essa correspondência; o número não prova que sejam aeronaves recém-compradas. "
              f"Dos códigos novos, {num(ate250_novos)} ({pct(ate250_novos / novos_cod)}) declaram até 250 g e "
              f"{num(DIFF['novos_pf'])} ({pct(DIFF['novos_pf'] / novos_cod)}) estão em nome de pessoa física. "
              f"Os {num(DIFF['linhas_atual'] - DIFF['codigos_atual'])} códigos repetidos do arquivo contam uma vez aqui.",
@@ -392,7 +414,7 @@ if DIFF:
             ["Movimento", "Registros", "Por dia"],
             [["Códigos novos", num(novos_cod), num(round(novos_cod / dias))],
              ["… dos quais recadastro da mesma aeronave", num(recad), num(round(recad / dias))],
-             ["… aeronaves novas no arquivo", num(DIFF["aeronaves_novas"]), num(round(DIFF["aeronaves_novas"] / dias))],
+             ["… entradas sem recadastro reconhecido", num(DIFF["aeronaves_novas"]), num(round(DIFF["aeronaves_novas"] / dias))],
              ["Renovações", num(renov), num(round(renov / dias))],
              ["Saídas", num(saidas), num(round(saidas / dias))],
              ["… já vencidas na data da base", num(DIFF["saidas_ja_vencidas"]), ""],
@@ -407,17 +429,16 @@ if DIFF:
 secoes.append(bloco(
     "vencimentos",
     "A onda de vencimentos que ninguém avisa",
-    f"Cadastro do SISANT vale 24 meses e a ANAC não manda lembrete. Nos próximos 12 meses "
-    f"vencem {num(soma12)} cadastros, com pico de {num(venc_pico['qtd'])} em "
-    f"{rotulo_mes(venc_pico['mes'])}. Voar com cadastro vencido é o mesmo que voar sem cadastro.",
+    f"Cadastro do SISANT vale 24 meses; confira sua validade. Nos próximos 12 meses "
+    f"vencem {num(soma12)} registros desta edição, com pico de {num(venc_pico['qtd'])} em "
+    f"{rotulo_mes(venc_pico['mes'])}. Quando o cadastro é exigido, confira a situação antes de operar.",
     colunas(venc12, "mes", "qtd", destaque=venc_pico["mes"],
             alt_texto=f"Cadastros que vencem em cada um dos próximos 12 meses, com pico de "
                       f"{num(venc_pico['qtd'])} em {rotulo_mes(venc_pico['mes'])}"),
     nota=f"Contagem direta do campo DATA_VALIDADE, sem inferência nenhuma. Os {num(RES['vencidos'])} "
          "registros já vencidos na data da base ficam de fora. O gráfico mostra os 12 meses "
          "seguintes, que é a janela em que dá para agir; a tabela abaixo traz os 24. A onda "
-         "reproduz, dois anos depois, o próprio ritmo de cadastro do gráfico anterior, então "
-         "ela tende a crescer junto com o boom.",
+         "reflete os vencimentos constantes no arquivo de hoje; eles podem mudar em próximas edições.",
     tabela_html=tabela(
         ["Mês", "Cadastros que vencem"],
         [[rotulo_mes(v["mes"]), num(v["qtd"])] for v in venc],
@@ -481,7 +502,7 @@ secoes.append(bloco(
          f"consultado na base da Receita, então cobre a fatia empresarial: {num(RES['pj'])} "
          f"registros de {num(T)} ({pct(RES['pj'] / T)}), em {num(cob['cnpjs_com_uf'])} CNPJs "
          f"resolvidos de {num(cob['cnpjs_total'])}. CPF vem mascarado no arquivo e não há como "
-         "localizar. <strong>Isto mede o mercado empresarial, não a frota total.</strong> "
+         "localizar. <strong>Isso indica onde ficam as sedes dos CNPJs registrados, não a frota total nem a demanda.</strong> "
          "A coluna de frota sem shows de luz existe porque um único espetáculo de drones "
          "registra mais de mil aeronaves em um CNPJ só e distorceria o ranking.",
     tabela_html=tabela(
@@ -493,6 +514,24 @@ secoes.append(bloco(
     etiqueta="Recorte empresarial"
 ))
 
+def comparar_modelos():
+    # Só os modelos efetivamente publicados: nenhuma inferência de vendas ou dado ausente.
+    opcoes = "".join(f'<option value="{m["qtd"]}" data-modelo="{esc(m["modelo"].title())}">'
+                     f'{esc(m["modelo"].title())}</option>' for m in modelos)
+    if len(modelos) < 2:
+        return ""
+    primeiras = f"{modelos[0]['modelo'].title()}: {num(modelos[0]['qtd'])} registros; " + (
+        f"{modelos[1]['modelo'].title()}: {num(modelos[1]['qtd'])} registros.")
+    return (f'<details class="comparador"><summary>Comparar modelos desta edição</summary>'
+            f'<p class="mudo">Compare registros dos {len(modelos)} modelos da tabela. Não é volume de vendas '
+            'nem comparação de especificações.</p>'
+            '<div class="comp-g" id="comp-modelos" hidden>'
+            f'<label>Modelo A<select id="modelo-a">{opcoes}</select></label>'
+            f'<label>Modelo B<select id="modelo-b">{opcoes}</select></label></div>'
+            f'<p id="comp-resultado" role="status" aria-live="polite">{esc(primeiras)}</p>'
+            '<noscript><p>Use a tabela abaixo para comparar todos os modelos publicados.</p></noscript></details>')
+
+
 secoes.append(bloco(
     "modelos",
     "Os modelos mais cadastrados no SISANT",
@@ -500,7 +539,7 @@ secoes.append(bloco(
     f"Os dez modelos mais registrados somam {num(sum(m['qtd'] for m in modelos[:10]))} aeronaves, "
     f"{pct(sum(m['qtd'] for m in modelos[:10]) / T)} de tudo que está cadastrado. Cadastro mede "
     f"frota registrada, não venda do mês nem horas voadas.",
-    barras_h([(m["modelo"].title(), m["qtd"]) for m in modelos], total_ref=T, limite=15),
+    barras_h([(m["modelo"].title(), m["qtd"]) for m in modelos], total_ref=T, limite=15) + comparar_modelos(),
     nota="O campo MODELO é digitado à mão e o mesmo drone aparece com várias grafias. O Mini 4 Pro, "
          "por exemplo, vinha escrito de três formas diferentes. As grafias são unificadas antes de "
          "contar, senão o pódio sai errado. Códigos internos de fábrica só são traduzidos quando a "
@@ -528,10 +567,15 @@ secoes.append(bloco(
 secoes.append(bloco(
     "atividade",
     "Para que o brasileiro usa drone",
-    f"Uso recreativo é o maior grupo isolado, com {num(ramos[0][1])} registros "
-    f"({pct(ramos[0][1] / T)}), mas a soma de todos os usos profissionais é maior: "
-    f"{num(T - ramos[0][1])} aeronaves, {pct((T - ramos[0][1]) / T)} da base.",
+    f"O ramo recreativo reúne {num(d['ramos'].get('Recreativo', 0))} registros "
+    f"({pct(d['ramos'].get('Recreativo', 0) / T)}). "
+    f"Os demais ramos somam {num(T - d['ramos'].get('Recreativo', 0))}, incluindo "
+    f"{num(d['ramos'].get('Nao informado', 0))} não informados e {num(d['ramos'].get('Outros', 0))} "
+    "em outros ramos. Isso não permite classificar todos como profissionais.",
     barras_h([(r, n) for r, n in ramos], total_ref=T, limite=10),
+    nota='O ramo declarado é um campo livre agrupado. Não equivale à categoria de uso do cadastro: '
+         'por isso este recorte e o <a href="#uso">prefixo do código</a> têm números diferentes. '
+         'Ramo ou prefixo não comprovam trabalho remunerado nem atividade efetiva.',
     tabela_html=tabela(
         ["Ramo de atividade", "Aeronaves", "% da base"],
         [[r, num(n), pct(n / T, 2)] for r, n in ramos],
@@ -550,14 +594,15 @@ legenda = "".join(f'<span class="lg"><i class="{c}"></i>{esc(r)} <b>{num(v)}</b>
                   f'<span class="sh">{pct(v / T)}</span></span>' for r, v, c in leg)
 secoes.append(bloco(
     "uso",
-    "Recreativo ou profissional, pela letra do cadastro",
+    "Recreativo ou não recreativo, pela letra do cadastro",
     f"A própria matrícula entrega a classificação. {pct(nao_recreativo / T)} das aeronaves "
-    f"têm prefixo PP, de uso não recreativo. O prefixo PS, de operação avançada, é a fatia "
-    f"minúscula que enfrenta requisito regulatório mais pesado.",
+    f"têm prefixo PP, de uso não recreativo. O prefixo PS identifica operação avançada. "
+    "Esta classificação não equivale a atividade profissional remunerada.",
     f'<div class="pilha">{segmentos}</div><div class="lgs">{legenda}</div>',
     nota="<strong>PR é recreativo e PP é não recreativo.</strong> O macete de que “PP é de "
          "particular” circula muito e está errado. PS identifica operação avançada e casa "
-         f"exatamente com os {num(avancado)} registros de tipo de uso avançado no arquivo.",
+         f"exatamente com os {num(avancado)} registros de tipo de uso avançado no arquivo. "
+         'Veja também a distribuição por <a href="#atividade">ramo declarado</a>, que é outra variável.',
     etiqueta="Pela matrícula"
 ))
 
@@ -565,17 +610,19 @@ peso_cores = ["o1", "o1", "o2", "o3", "o4"]  # as duas primeiras formam o "até 
 secoes.append(bloco(
     "peso",
     "O peso da frota e a regra dos 250 g",
-    f"{num(ate250)} aeronaves declaram até 250 g, {pct(ate250 / T)} do cadastro. A ANAC dispensa "
-    f"esse grupo do cadastro quando o voo fica até 120 metros de altura e à vista do piloto. Na prática "
-    f"muito voo leve acaba precisando dele: desde 1º de julho de 2026 o DECEA pede autorização no "
-    f"SARPAS também para drone de até 250 g, e o SARPAS puxa a aeronave do SISANT.",
+    f"{num(ate250)} registros declaram peso máximo de decolagem de até 250 g, {pct(ate250 / T)} da base. "
+    "O RBAC 100 da ANAC exclui do âmbito do regulamento operações civis com peso em voo até 250 g, "
+    "a até 120 m acima do solo e em linha de visada visual (VLOS) ou visual estendida (EVLOS). "
+    "Isso não dispensa as exigências aplicáveis do DECEA para acesso ao espaço aéreo.",
     # faixa de peso é dimensão ORDENADA, então rampa ordinal (claro→escuro) e
     # sem numeração de ranking: a ordem aqui é o peso, não o tamanho da barra
     barras_h(FAIXAS_PESO, total_ref=T,
              ranking=False, cores=peso_cores),
     nota=f"Faixas montadas sobre o peso máximo de decolagem declarado pelo dono. São {num(exatos250)} registros "
-         "com 250 g exatos; o arquivo não diz se é o peso medido ou um valor arredondado. A dispensa está no "
-         "RBAC 100, item 100.1(e), da ANAC; a autorização de voo, na ICA 100-40, arts. 19 e 53, do DECEA. "
+         "com 250 g exatos; o arquivo não diz se é o peso medido ou um valor arredondado. "
+         "PMD declarado no cadastro não é necessariamente o peso em voo usado pela norma. "
+         'Fonte: <a href="https://www.anac.gov.br/assuntos/legislacao/legislacao-1/boletim-de-pessoal/2026/bps-v-21-no-24-15-a-19-06-2026/rbac-100-emd-00/visualizar_ato_normativo">RBAC 100, itens 100.1(d)–(e)</a>, '
+         'e requisitos do <a href="https://www.decea.mil.br/">DECEA</a> (ICA 100-40). '
          "A faixa de 25 kg ou mais é "
          "quase toda drone agrícola de pulverização, que puxa a média para cima e responde por "
          "boa parte da frota profissional pesada.",
@@ -628,14 +675,16 @@ if AGRO:
 if DIFF:
     tile_ritmo = ("Códigos novos por dia", num(round(DIFF["codigos_novos"] / DIFF["dias"])),
                   f"entre {data_br(DIFF['base_anterior'])} e {data_br(DIFF['base_atual'])}")
+elif mes_parcial:
+    tile_ritmo = ("Emissões estimadas por dia", num(round(ritmo)),
+                  f"Registros da edição; {rotulo_mes(mes_parcial['mes'])}")
 else:
-    tile_ritmo = ("Emissões por dia", num(round(ritmo)),
-                  f"1º cadastro + renovação, {rotulo_mes(mes_parcial['mes'])}")
+    tile_ritmo = ("Pico estimado", num(pico["novos"]), rotulo_mes(pico["mes"]))
 tiles = [
-    ("Aeronaves em nome de CPF", num(RES["pf"]), pct(RES["pf"] / T) + " de toda a base"),
-    ("Empresas com drone", num(RES["cnpjs"]), f"{num(RES['pj'])} aeronaves no CNPJ"),
+    ("Registros em nome de CPF", num(RES["pf"]), pct(RES["pf"] / T) + " de toda a base; não pessoas distintas"),
+    ("CNPJs com cadastro", num(RES["cnpjs"]), f"{num(RES['pj'])} registros no CNPJ"),
     tile_ritmo,
-    ("Participação da DJI", pct(dji["qtd"] / T), f"{num(dji['qtd'])} aeronaves"),
+    ("Participação da DJI no cadastro", pct(dji["qtd"] / T), f"{num(dji['qtd'])} registros"),
 ]
 tiles_html = "".join(
     f'<div class="tile" style="--i:{i}"><span class="tl">{l}</span>'
@@ -645,7 +694,7 @@ tiles_html = "".join(
 INDICE = [("crescimento", "Crescimento")] + ([("movimento", "Entradas e saídas")] if DIFF else []) + [
           ("vencimentos", "Vencimentos"),
           ("estados", "Por estado"), ("modelos", "Modelos"), ("fabricantes", "Fabricantes"),
-          ("atividade", "Atividade"), ("uso", "Recreativo x profissional"),
+          ("atividade", "Atividade"), ("uso", "Tipo de uso"),
           ("peso", "Peso"), ("concentracao", "Concentração")] + (AG["indice"] if AG else []) + [
           ("perguntas", "Perguntas"), ("metodologia", "Metodologia"), ("dados", "Dados e citação")]
 # o indice fixo do topo leva so a entrada principal de cada grupo; a folha "Explorar" leva todas
@@ -702,7 +751,36 @@ AUTOR = {"@type": "Person", "@id": AUTOR_ID, "name": "Irlen Menezes", "url": "ht
 # Jornalista abre no Excel, então vai com ; e BOM (o Excel em português lê certo).
 CSVS = [("resumo", "resumo"), ("serie-mensal", "série mensal"), ("vencimentos", "vencimentos"),
         ("empresas-por-uf", "empresas por UF"), ("modelos", "modelos"), ("fabricantes", "fabricantes"),
-        ("ramos", "ramos de atividade"), ("peso", "faixas de peso")]
+        ("ramos", "ramos de atividade"), ("peso", "faixas de peso"),
+        ("edicoes", "totais por edição")]
+if AG:
+    CSVS += [("agro-estados", "agro por estado"), ("agro-municipios", "agro por município (recortes publicados)")]
+
+
+def historico_edicoes():
+    # Lê somente totais já publicados, preserva versões/metodologia. Não reconstrói
+    # vendas, não preenche meses sem snapshot e não reescreve arquivos históricos.
+    por_data = {}
+    caminhos = list((BASE / "dados").glob("observatorio-drone-brasil-????-??-??.json"))
+    caminhos += list(BASE.glob("obs-drone-????-??-??.json"))
+    for p in caminhos:
+        try:
+            h = json.loads(p.read_text(encoding="utf-8"))
+            m, r = h["meta"], h["resumo"]
+            if m["data_base"] != p.stem[-10:] or m["registros"] != r["total"]:
+                continue
+            if not all(isinstance(r.get(k), int) for k in ("total", "pf", "pj", "cnpjs")):
+                continue
+            if r["pf"] + r["pj"] != r["total"]:
+                continue
+            por_data[m["data_base"]] = (r, m.get("versao_metodo", "—"))
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+    por_data[META["data_base"]] = (RES, META.get("versao_metodo", "—"))
+    return sorted(por_data.items())
+
+
+HIST = historico_edicoes()
 
 # Cartão de compartilhamento (og:image) e selo para embed. Gerados ANTES do HTML porque as
 # metatags só entram se a imagem existir. Se o Playwright falhar, usa o cartão mais recente que
@@ -727,7 +805,7 @@ _ds = ({
     "name": "Observatório do Drone no Brasil",
     "alternateName": ["Observatório do Drone", "Observatório de Drones do Brasil", "Observatório de drones"],
     "description": f"Panorama do cadastro de drones no Brasil apurado sobre o arquivo público "
-                   f"SISANT da ANAC: {num(T)} aeronaves, evolução mensal, vencimentos, "
+                   f"SISANT da ANAC: {num(T)} registros no arquivo, emissões estimadas, vencimentos, "
                    f"distribuição por estado, modelos, fabricantes e ramo de atividade. "
                    f"Base de {data_br(META['data_base'])}.",
     "url": CANONICA,
@@ -775,10 +853,10 @@ _ds = ({
     "creator": AUTOR,
     "license": "https://creativecommons.org/licenses/by/4.0/",
     "variableMeasured": [
-        {"@type": "PropertyValue", "name": "Aeronaves cadastradas", "value": T},
-        {"@type": "PropertyValue", "name": "Aeronaves em nome de pessoa física (CPF)", "value": RES["pf"]},
-        {"@type": "PropertyValue", "name": "Empresas com drone cadastrado", "value": RES["cnpjs"]},
-        {"@type": "PropertyValue", "name": "Participação da DJI na frota",
+        {"@type": "PropertyValue", "name": "Registros no arquivo SISANT", "value": T},
+        {"@type": "PropertyValue", "name": "Registros em nome de pessoa física (CPF)", "value": RES["pf"]},
+        {"@type": "PropertyValue", "name": "CNPJs com cadastro", "value": RES["cnpjs"]},
+        {"@type": "PropertyValue", "name": "Participação da DJI no cadastro",
          "value": round(dji["qtd"] / T * 100, 1), "unitText": "%"},
     ],
 })
@@ -800,7 +878,7 @@ if DIFF:
     _saldo = f"{DIFF['saldo']:+,}".replace(",", ".")
     _mov = (f"Entre {data_br(DIFF['base_anterior'])} e {data_br(DIFF['base_atual'])} entraram "
             f"{num(DIFF['codigos_novos'])} códigos novos (cerca de {num(round(DIFF['codigos_novos'] / DIFF['dias']))} por dia) "
-            f"e saíram {num(DIFF['saidas'])}, um saldo de {_saldo} registros.")
+            f"e saíram {num(DIFF['saidas'])}, um saldo de {_saldo} códigos únicos.")
 else:
     _mov = f"O pico foi de {num(pico['novos'])} emissões em {rotulo_mes(pico['mes'])}."
 
@@ -809,13 +887,16 @@ titulo = f"Quantos drones tem no Brasil? {num(T)} | Observatório do Drone"
 # (mostrava so "Quantos drones tem no Brasil? 193.411 cadastrados"). Assim fica em ~61 car.
 # 15/11/2026: o nome do projeto nao aparecia em title/H1/og, e a pagina nao saia nem na busca
 # pelo proprio nome. A marca vai no fim do title e na frente do og:title (compartilhamento).
-og_titulo = f"Observatório do Drone no Brasil: {num(T)} drones cadastrados ({_mes})"
-descricao = (f"O Brasil tem {num(T)} drones cadastrados na ANAC (base de {_data}): {num(_pf)} de pessoas físicas "
-             f"e {num(_pj)} de empresas. Dados por mês, estado, modelo e ramo.")
+og_titulo = f"Observatório do Drone no Brasil: {num(T)} registros na ANAC ({_mes})"
+descricao = (f"O cadastro de drones da ANAC tem {num(T)} registros (base de {_data}): "
+             f"{num(_pf)} em CPF e {num(_pj)} em CNPJ. Dados por mês, estado, modelo e ramo.")
 
-RESPOSTA = (f"<strong>O Brasil tem {num(T)} drones cadastrados na ANAC</strong>, na base de {_data}. "
-            f"{num(_pf)} estão em nome de pessoa física e {num(_pj)} em nome de {num(_emp)} empresas. "
-            f"{_mov} O número é o total de registros no arquivo da ANAC, incluídos {num(RES['vencidos'])} vencidos que ainda constam nele. Drone sem registro não entra.")
+LIMITES_TOTAL = (f"O total conta as linhas do arquivo, incluídos {num(RES['vencidos'])} registros vencidos "
+                 "que ainda constam nele; um código pode aparecer mais de uma vez. "
+                 "Não é contagem de aeronaves únicas, frota em voo ou vendas. Drone sem cadastro não entra.")
+RESPOSTA = (f"<strong>O arquivo de drones cadastrados na ANAC tem {num(T)} registros</strong>, na base de {_data}. "
+            f"{num(_pf)} estão em nome de pessoa física e {num(_pj)} em nome de {num(_emp)} CNPJs. "
+            f"{_mov} {LIMITES_TOTAL}")
 
 # 21/11/2026 (v2, pedido dele: "grafico animado alto padrao, padrao ouro da ciencia de dados" e o
 # "buraco branco" do desktop): grafico de abertura na coluna da direita, abaixo do numero.
@@ -888,7 +969,7 @@ def grafico_abertura():
     nome_k = MESES_EXT[int(m_mes) - 1]
     ano_base = META["data_base"][:4]
     desde = f"de {nome_k} para cá" if a_mes == ano_base else f"de {nome_k} de {a_mes} para cá"
-    titulo = f"Mais da metade dos cadastros vigentes saiu {desde}"
+    titulo = f"Mais da metade dos registros da série tem emissão estimada {desde}"
 
     area_tudo = curva_d + f"L{xs[-1]:.1f},{T1}L{x0},{T1}Z"
     area_fatia = _trecho(xs, ys, m, k, n) + f"L{xs[-1]:.1f},{T1}L{xs[k]:.1f},{T1}Z"
@@ -918,11 +999,11 @@ def grafico_abertura():
     # painel de baixo: emissoes por mes
     g.append(f'<text class="hc-k" x="{x0}" y="{B0 - 10}">EMISSÕES POR MÊS</text>')
     larg_b = passo_x * 0.68
-    pico_i = max((i for i, x in enumerate(s) if not x.get("parcial")), key=lambda i: s[i]["novos"])
+    pico_i = max((i for i, x in enumerate(s) if x["mes"] not in parciais), key=lambda i: s[i]["novos"])
     for i, x in enumerate(s):
         cx = x0 + passo_x * (i + .5)
         y = yb(x["novos"])
-        cls = "hc-b parc" if x.get("parcial") else ("hc-b pico" if i == pico_i else "hc-b")
+        cls = "hc-b parc" if x["mes"] in parciais else ("hc-b pico" if i == pico_i else "hc-b")
         g.append(f'<rect class="{cls}" style="--i:{i}" x="{cx - larg_b / 2:.1f}" y="{y:.1f}" '
                  f'width="{larg_b:.1f}" height="{B1 - y:.1f}"/>')
     cxp = x0 + passo_x * (pico_i + .5)
@@ -941,24 +1022,24 @@ def grafico_abertura():
     for i, x in enumerate(s):
         esq = x0 + passo_x * i
         lado = "d" if i < n * 0.55 else "e"
-        rot = rotulo_mes(x["mes"]) + (" (parcial)" if x.get("parcial") else "")
+        rot = rotulo_mes(x["mes"]) + (f" ({status_mes(x)})" if x["mes"] in parciais else "")
         ov.append(f'<div class="hc-m" style="left:{esq / W * 100:.3f}%;width:{passo_x / W * 100:.3f}%;height:{alt_m:.3f}%">'
                   f'<i class="hc-guia" style="top:{(T0 - 6) / B1 * 100:.2f}%"></i>'
                   f'<i class="hc-pto" style="left:{(xs[i + 1] - esq) / passo_x * 100:.2f}%;top:{ys[i + 1] / B1 * 100:.2f}%"></i>'
                   f'<span class="hc-tip {lado}" style="top:{(T0 - 4) / B1 * 100:.2f}%"><b>{rot}</b>'
                   f'{num(x["novos"])} emissões<br>acumulado {num(x["acumulado"])}</span></div>')
 
-    resumo = (f"Dos {num(fim)} cadastros vigentes emitidos nos últimos 24 meses, {pct(fatia, 0)} saíram "
-              f"{desde.replace(' para cá', '')} até {_data}. O mês com mais emissões foi "
-              f"{rotulo_mes(s[pico_i]['mes'])}, com {num(s[pico_i]['novos'])}.")
+    resumo = (f"Dos {num(fim)} registros da série estimada na edição de {_data}, {pct(fatia, 0)} "
+              f"têm emissão estimada {desde.replace(' para cá', '')}. O mês completo com mais emissões estimadas foi "
+              f"{rotulo_mes(s[pico_i]['mes'])}, com {num(s[pico_i]['novos'])}. A borda inicial e o mês corrente parcial não representam meses completos.")
     svg = (f'<svg class="hc" viewBox="0 0 {W} {H}" role="img" aria-labelledby="hc-tt hc-dd">'
            f'<title id="hc-tt">{esc(titulo)}</title><desc id="hc-dd">{esc(resumo)}</desc>{"".join(g)}</svg>')
     parcial_txt = (f" {rotulo_mes(mes_parcial['mes'])} vai até o dia {int(META['data_base'][8:])}."
                    if mes_parcial else "")
     return (f'\n    <figure class="hc-f">'
             f'<figcaption class="hc-cab"><span class="hc-tit">{esc(titulo)}</span>'
-            f'<span class="hc-sub">Cadastros vigentes somados pelo mês em que cada um foi emitido, e as emissões de cada '
-            f'mês. Primeiro cadastro e renovação contam como emissão.</span></figcaption>'
+            f'<span class="hc-sub">Registros presentes nesta edição, somados pelo mês de emissão estimado. '
+            f'Primeiro cadastro e renovação contam como emissão. Barras vazadas indicam bordas incompletas.</span></figcaption>'
             f'<div class="hc-w">{svg}<div class="hc-ov" aria-hidden="true">{"".join(ov)}</div></div>'
             f'<p class="hc-fonte">Fonte: SISANT/ANAC, base de {_data}.{parcial_txt} '
             f'<a href="#crescimento">Mês a mês na seção 01</a></p></figure>')
@@ -966,14 +1047,57 @@ def grafico_abertura():
 
 HERO_GRAF = grafico_abertura()
 
+
+def resumo_rapido():
+    top_uf = UF_NOME.get(uf_emp[0][0], uf_emp[0][0])
+    itens = [
+        ("Dimensão do cadastro", f"{num(T)} registros na base de {_data}; {num(_emp)} CNPJs.",
+         "#resposta", "Como ler o número"),
+        ("Movimento recente" if DIFF else "Emissões estimadas",
+         _mov, "#movimento" if DIFF else "#crescimento", "Ver movimento" if DIFF else "Ver série"),
+        ("Mercado", f"{pct(dji['qtd'] / T)} dos registros são da DJI; {top_uf} concentra "
+         f"{num(uf_emp[0][1])} CNPJs localizados.", "#mercado", "Explorar mercado"),
+        ("Agro", f"{num(AGRO['frota_anac']['drones_agricolas'])} drones agrícolas com cadastro vigente "
+         f"no recorte da ANAC; {pct(AGRO['cruzamento']['drones_agricolas_com_numero_no_mapa'] / AGRO['frota_anac']['drones_agricolas'])} "
+         "com número em registro ativo do MAPA.", "#agro", "Ver cruzamento") if AG else
+        ("Uso declarado", f"{num(nao_recreativo)} registros de uso não recreativo pelo prefixo PP.",
+         "#uso", "Ver classificação"),
+    ]
+    return ('<section id="panorama" class="resumo-rapido" aria-labelledby="resumo-t">'
+            '<div class="resumo-cab"><span class="k">Leitura rápida</span><h2 id="resumo-t">O Observatório em 60 segundos</h2>'
+            f'<p>O que esta edição de {_data} permite concluir. São indicadores de cadastro, não vendas, voos ou demanda comprovada.</p></div>'
+            '<div class="resumo-grid">' + "".join(
+                f'<div class="resumo-item"><h3>{esc(t)}</h3><p>{esc(v)}</p><a href="{url}">{esc(rot)}</a></div>'
+                for t, v, url, rot in itens) + '</div></section>')
+
+
+ATALHOS = [("Panorama", "#panorama", "Resumo da edição"),
+           ("Imprensa", "#imprensa", "Dados e citação"),
+           ("Pilotos", "#pilotos", "Modelos e documentação"),
+           ("Mercado", "#mercado", "Empresas, marcas e segmentos")]
+if AG:
+    ATALHOS += [("Agro", "#agro", "ANAC, MAPA e IBGE")]
+ATALHOS_HTML = ('<nav class="atalhos" aria-label="Explorar por objetivo">'
+                + "".join(f'<a href="{url}"><strong>{esc(t)}</strong><span>{esc(desc)}</span></a>'
+                          for t, url, desc in ATALHOS) + '</nav>')
+ROTAS_HTML = ('<div class="rotas"><section id="pilotos"><h3>Para pilotos</h3>'
+              '<p><a href="#modelos">Modelos cadastrados</a> · <a href="#peso">Faixas de peso e regra dos 250 g</a> · '
+              '<a href="#vencimentos">Vencimentos</a> · <a href="https://irlenmenezes.com.br/ferramentas/">Ferramentas gratuitas</a></p>'
+              '</section><section id="mercado"><h3>Para decisões de mercado</h3>'
+              '<p><a href="#estados">Empresas por sede</a> · <a href="#atividade">Ramos declarados</a> · '
+              '<a href="#fabricantes">Fabricantes</a> · <a href="#concentracao">Concentração</a> · '
+              '<a href="#historico">Comparação de edições</a>. São sinais para investigar, não demanda comprovada.</p></section></div>')
+RESUMO_RAPIDO = resumo_rapido()
+
+
 FAQ = [
     ("Quantos drones tem no Brasil?",
-     f"O Brasil tem {num(T)} drones cadastrados no SISANT, o cadastro da ANAC, na base de {_data}. "
-     f"São {num(_pf)} em nome de pessoa física e {num(_pj)} em nome de {num(_emp)} empresas. "
-     f"Este Observatório recalcula o número toda semana, a partir da base mais recente que a ANAC publica."),
+     f"O arquivo SISANT da ANAC tem {num(T)} registros de drones, na base de {_data}. "
+     f"São {num(_pf)} em nome de pessoa física e {num(_pj)} em nome de {num(_emp)} CNPJs. "
+     f"{LIMITES_TOTAL} Este Observatório atualiza os números a cada edição."),
     ("Quantos drones existem no Brasil, contando os que não têm cadastro?",
-     "Não há número oficial para isso. O que existe é o cadastro: os registros do arquivo da ANAC, quase todos vigentes. "
-     "Drone sem registro não aparece no arquivo da ANAC, e drone já aposentado continua contando até o cadastro vencer. "
+     "O arquivo SISANT não permite responder a isso. Drone sem registro não aparece no arquivo da ANAC; "
+     "um equipamento inativo pode continuar com cadastro vigente e um código pode aparecer mais de uma vez. "
      "Qualquer estimativa maior que o cadastro é cálculo de mercado, não registro."),
     ("Quantos drones agrícolas e de pulverização tem no Brasil?",
      f"{num(_agro)} aeronaves do cadastro da ANAC declaram ramo agrícola ou de pulverização, {pct(_agro / T)} da base. "
@@ -991,10 +1115,10 @@ FAQ = [
      f"modelo mais cadastrado: o {modelos[0]['modelo'].title().replace('Dji', 'DJI')} ({num(modelos[0]['qtd'])}), "
      f"seguido do {modelos[1]['modelo'].title().replace('Dji', 'DJI')} ({num(modelos[1]['qtd'])}) e do "
      f"{modelos[2]['modelo'].title().replace('Dji', 'DJI')} ({num(modelos[2]['qtd'])}). Como o cadastro vale 24 meses, "
-     f"o ranking mostra o que está voando com registro hoje, não o que saiu da loja neste mês."),
+     f"o ranking mostra registros presentes no arquivo desta edição, não voos efetivos nem vendas."),
     ("Quantos drones são cadastrados por mês?",
      f"{_mov} O pico da série foi de {num(pico['novos'])} emissões em {rotulo_mes(pico['mes'])}. "
-     f"Emissão soma primeiro cadastro e renovação."),
+     f"Emissão estimada soma primeiro cadastro e renovação entre registros presentes na base, não todos os cadastros historicamente emitidos."),
     ("Quantos drones têm até 250 g?",
      f"{num(ate250)} aeronaves, {pct(ate250 / T)} do cadastro, declaram peso máximo de decolagem de até 250 g: "
      f"{num(FAIXAS_PESO[0][1])} abaixo disso e {num(exatos250)} com 250 g exatos. O restante se divide em mais de "
@@ -1413,7 +1537,7 @@ if AG:
 # ------------------------------------------------ compartilhar, citar e embedar (20/11/2026)
 OG_META = ""
 if OG_URL:
-    _og_alt = f"Quantos drones tem no Brasil? {num(T)} drones cadastrados na ANAC, base de {data_br(META['data_base'])}. Observatório do Drone no Brasil."
+    _og_alt = f"Cadastro de drones no Brasil: {num(T)} registros no arquivo da ANAC, base de {data_br(META['data_base'])}. Observatório do Drone no Brasil."
     OG_META = (f'<meta property="og:image" content="{OG_URL}">\n'
                f'<meta property="og:image:secure_url" content="{OG_URL}">\n'
                '<meta property="og:image:type" content="image/png">\n'
@@ -1427,8 +1551,8 @@ CSV_LINKS = " · ".join(f'<a href="csv/{arq}.csv" download>{rot}</a>' for arq, r
 # Frase e selo prontos para colar. O link é o que importa: cada site que cola leva o leitor (e
 # o robô de busca) para a página com a base mais nova, em vez de cada um escrever o crédito do seu jeito.
 _frase_html = (f'Segundo o <a href="{CANONICA}">Observatório do Drone no Brasil</a>, o país tem '
-               f'{num(T)} drones cadastrados na ANAC (base de {data_br(META["data_base"])}).')
-_selo_alt = "Quantos drones tem no Brasil: total de drones cadastrados na ANAC, atualizado toda semana pelo Observatório do Drone"
+               f'{num(T)} registros no cadastro de drones da ANAC (base de {data_br(META["data_base"])}).')
+_selo_alt = "Cadastro de drones no Brasil: total de registros no arquivo da ANAC, atualizado pelo Observatório do Drone"
 _selo_html = (f'<a href="{CANONICA}"><img src="{CANONICA}selo.png" width="320" height="100" '
               f'alt="{_selo_alt}" loading="lazy"></a>')
 _selo_bloco = (f'''<div>
@@ -1453,6 +1577,34 @@ USAR_HTML = f'''<div class="usar" id="usar">
    </div>'''
 
 CSS += """
+/* rotas editoriais e resumo (30/12/2026), sem dependência de JS */
+.atalhos{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:22px 0}
+.atalhos a{display:flex;flex-direction:column;gap:3px;min-height:66px;padding:10px 13px;border:1px solid var(--fio);
+ background:var(--sup);border-radius:8px;text-decoration:none;color:var(--ink)}
+.atalhos a:hover{border-color:var(--tinta)}
+.atalhos a strong{font-size:15px}.atalhos a span{font-size:12px;color:var(--ink2)}
+.atalhos a:focus-visible,.resumo-rapido a:focus-visible,.rotas a:focus-visible,.comp-g select:focus-visible{outline:2px solid var(--tinta);outline-offset:2px}
+.resumo-rapido{padding:20px 0 24px;border-bottom:1px solid var(--fio)}
+.resumo-cab p{color:var(--ink2);margin:10px 0 18px;font-size:15px;max-width:74ch}
+.resumo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.resumo-item{padding:15px 18px;border:1px solid var(--borda);background:var(--sup);border-radius:8px;min-width:0}
+.resumo-item h3,.rotas h3{font:700 17px/1.35 var(--serif);margin:0 0 8px}
+.resumo-item p,.rotas p{font-size:14.5px;margin:0 0 10px;color:var(--ink2)}
+.resumo-item a,.sec-recursos{font-size:13px}
+.rotas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:20px 0}
+.rotas section{padding:14px 0;border-top:1px solid var(--fio)}
+.comp-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.comp-g[hidden]{display:none}
+.comp-g label{display:block;font-size:14px;font-weight:600}
+.comp-g select{display:block;width:100%;max-width:100%;min-height:44px;border:1px solid var(--fio);background:var(--sup);color:var(--ink);padding:8px;font:inherit;margin-top:4px}
+#comp-resultado{font-size:14px;color:var(--ink2)}
+.imprensa-recursos{padding:18px 0;margin-bottom:20px;border-bottom:1px solid var(--fio)}
+.imprensa-recursos h3{margin:0 0 8px;font:700 20px var(--serif)}
+.imprensa-recursos p{margin:10px 0;font-size:15px;max-width:74ch}
+.imprensa-recursos textarea{width:100%;max-width:74ch;min-height:96px;padding:10px;background:var(--sup2);border:1px solid var(--fio);color:var(--ink);font:13px/1.5 var(--mono)}
+.imprensa-recursos ul{padding-left:18px;font-size:14px}
+@media(max-width:600px){.resumo-grid,.rotas,.comp-g{grid-template-columns:1fr}.atalhos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{.atalhos,.comp-g,.copiar{display:none!important}}
 /* usar este número (20/11/2026) */
 .usar{margin-top:30px;padding-top:20px;border-top:1px solid var(--ink);max-width:980px}
 .usar h3{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);font-weight:500;margin:0 0 8px}
@@ -1485,6 +1637,12 @@ var links=[].slice.call(document.querySelectorAll(".idx a")),secs=links.map(func
 if("IntersectionObserver" in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(a){a.classList.toggle("on",a.getAttribute("href")==="#"+e.target.id)})}})},{rootMargin:"-30% 0px -60% 0px"});secs.forEach(function(s){s&&io.observe(s)})}
 })();
 
+(function(){var g=document.getElementById("comp-modelos"),a=document.getElementById("modelo-a"),b=document.getElementById("modelo-b"),out=document.getElementById("comp-resultado");
+if(!g||!a||!b||!out)return;g.hidden=false;b.selectedIndex=1;
+function mostra(){var x=a.options[a.selectedIndex],y=b.options[b.selectedIndex];var n=new Intl.NumberFormat("pt-BR");
+out.textContent=x.dataset.modelo+": "+n.format(Number(x.value))+" registros; "+y.dataset.modelo+": "+n.format(Number(y.value))+" registros."}
+a.addEventListener("change",mostra);b.addEventListener("change",mostra);mostra();
+})();
 (function(){var d=document.querySelector(".dock");if(!d)return;
 var sh=document.getElementById("explorar"),mais=d.querySelector(".mais");
 function abre(){sh.classList.add("aberto");mais.setAttribute("aria-expanded","true");document.body.style.overflow="hidden";var f=sh.querySelector(".sheet-g a");if(f)f.focus()}
@@ -1546,7 +1704,7 @@ html = f"""<!DOCTYPE html>
     <div class="resp" id="resposta">
      <p class="resp-t">{RESPOSTA}</p>
     </div>
-    <p class="sub">O Observatório do Drone no Brasil conta cada aeronave, linha a linha, no arquivo público da ANAC{", e cruza a parte agro com o MAPA e o IBGE" if AG else ""}. {POR_EXTENSO.get(N_RECORTES, N_RECORTES)} recortes, cada um com o método
+    <p class="sub">O Observatório do Drone no Brasil analisa, linha a linha, o arquivo público da ANAC{", e cruza a parte agro com o MAPA e o IBGE" if AG else ""}. {POR_EXTENSO.get(N_RECORTES, N_RECORTES)} recortes, cada um com o método
      declarado embaixo do gráfico, e os dados consolidados para baixar e conferir.</p>
     <p class="fonte">Fonte primária:
      <a href="https://www.gov.br/anac/pt-br/assuntos/regulados/aeronaves/drones" rel="noopener">SISANT / ANAC</a>,
@@ -1555,17 +1713,17 @@ html = f"""<!DOCTYPE html>
      cientista de dados formado pela PUC Minas, com experiência em legislação e regulação de drones no Brasil.</p>
    </div>
    <div class="figura">
-    <span class="fl k">Aeronaves cadastradas</span>
+    <span class="fl k">Registros de drones no SISANT</span>
     <strong class="fv">{num(T)}</strong>
-    <p class="fd">{num(RES['pf'])} em nome de pessoa física e {num(RES['pj'])} em CNPJ,
-     distribuídas entre {num(RES['cnpjs'])} empresas.</p>
+    <p class="fd">{num(RES['pf'])} registros em nome de pessoa física e {num(RES['pj'])} em CNPJ,
+     distribuídos entre {num(RES['cnpjs'])} CNPJs.</p>
     {HERO_GRAF}
    </div>
   </div>
  </div>
 </header>
 
-<div class="wrap"><div class="tiles">{tiles_html}</div></div>
+<div class="wrap"><div class="tiles">{tiles_html}</div>{ATALHOS_HTML}{RESUMO_RAPIDO}{ROTAS_HTML}</div>
 
 <nav class="idx" aria-label="Seções do relatório">
  <div class="wrap idx-in">{indice}</div>
@@ -1596,11 +1754,12 @@ html = f"""<!DOCTYPE html>
     com {num(META['registros'])} registros. O arquivo traz código da aeronave, validade,
     operador, CPF ou CNPJ, tipo de uso, fabricante, modelo, número de série, peso máximo de
     decolagem e ramo de atividade. É um cadastro de <strong>aeronaves</strong>: cada linha é um
-    drone registrado, não uma pessoa, uma venda nem um voo.</li>
-   <li><strong>O que cadastro permite e não permite concluir.</strong> Permite: quantas aeronaves
-    estão registradas, de que modelo, faixa de peso, tipo de uso e ramo declarado, e em nome de
+    registro, não necessariamente uma aeronave distinta, uma pessoa, uma venda ou um voo.
+    A comparação de movimento deduplica códigos; os demais recortes descrevem as linhas da edição.</li>
+   <li><strong>O que cadastro permite e não permite concluir.</strong> Permite: quantos registros
+    constam na base, de que modelo, faixa de peso, tipo de uso e ramo declarado, e em nome de
     CPF ou de CNPJ. Não permite: quantas pessoas têm drone (o CPF vem mascarado e uma pessoa pode
-    ter vários), quanto cada marca vendeu no mês, quantas horas cada modelo voa, nem onde o drone
+    ter vários), quanto cada marca vendeu no mês, quantas horas cada modelo voa, nem onde ou se o drone
     opera. Quando um recorte aqui diz "mais cadastrado", é isso que ele mede.</li>
    <li><strong>O que o arquivo não traz.</strong> Não existe data de cadastro, nem estado, nem
     município. A data de emissão é derivada da validade menos 24 meses, premissa conferida pelo
@@ -1618,10 +1777,11 @@ html = f"""<!DOCTYPE html>
    <li><strong>Frota não é mercado.</strong> Shows de drone de luz registram mais de mil
     aeronaves em um único CNPJ. Onde isso distorce a leitura, a métrica principal é o número de
     empresas e a frota aparece à parte, também sem os ramos de espetáculo.</li>
-   <li><strong>Recorte da série.</strong> O arquivo lista quase só cadastro vigente. Como a
-    validade é de 24 meses, qualquer mês anterior a {rotulo_mes(serie[0]['mes'])} contém só os
-    {num(RES['vencidos'])} vencidos que ainda não saíram do arquivo. Publicar esse trecho
-    sugeriria que o mercado nasceu em 2024, então a série começa onde a janela é completa.</li>
+   <li><strong>Recorte da série.</strong> A série mensal representa os registros que ainda constam nesta edição,
+    agrupados pela data de emissão inferida. Não é o histórico integral de emissões nem o estoque em cada mês.
+    A validade de 24 meses trunca a borda inicial ({rotulo_mes(mes_limite)}); o mês corrente também pode estar
+    incompleto. Ambos são identificados e excluídos do destaque de meses completos. Renovação, vencimento ou
+    cancelamento podem alterar as coortes de meses anteriores entre edições.</li>
    <li><strong>Atualização e checagem.</strong> A apuração é um script que roda de novo a cada base
     nova publicada pela ANAC, toda semana. Antes de publicar, ele confere {len(META.get('checagens', []))}
     consistências: cada recorte tem de somar o total do arquivo (diferença só por filtro documentado,
@@ -1645,6 +1805,42 @@ html = f"""<!DOCTYPE html>
     guardada. Um número citado hoje continua conferível quando a base seguinte sair.</p>
   </div></div>
   <div class="sec-c">
+   <div id="imprensa" class="imprensa-recursos">
+    <span class="k">Imprensa e pesquisa</span><h3>Central de imprensa</h3>
+    <p>Para usar os números desta edição de {_data}, baixe os dados datados, confira a metodologia
+     e cite a edição correspondente. Para uma pauta, recorte adicional ou entrevista, <a href="https://irlenmenezes.com.br/contato/">entre em contato com o autor</a>.</p>
+    <p><a href="{JSON_ATUAL}" download>Baixar os dados desta edição (JSON)</a> ·
+     <a href="csv/resumo.csv" download>Resumo em CSV</a> · <a href="#metodologia">Limites e método</a> ·
+     <a href="#historico">Consultar outras edições</a></p>
+    <label for="cod-citacao" class="k">Citação desta edição (link permanente para os dados)</label><br>
+    <textarea id="cod-citacao" readonly rows="4" spellcheck="false">MENEZES, Irlen. Observatório do Drone no Brasil, base ANAC de {_data}. Apuração sobre o SISANT. Dados: {CANONICA}{JSON_ATUAL}. DOI: {DOI}</textarea><br>
+    <button type="button" class="copiar" data-alvo="cod-citacao" hidden>Copiar citação desta edição</button>
+    <details>
+     <summary>Citar uma edição anterior (JSON datado)</summary>
+     <ul>{"".join(f'<li>Base de {data_br(e)}: <a href="dados/observatorio-drone-brasil-{e}.json">dados</a> · '
+          f'MENEZES, Irlen. Observatório do Drone no Brasil, base ANAC de {data_br(e)}. DOI: {DOI}</li>'
+          for e in reversed(EDICOES)) or "<li>Não há edição anterior disponível nesta instalação.</li>"}</ul>
+    </details>
+    <h3>O Observatório citado externamente</h3>
+    <p>Exemplos de referências identificadas até 30/12/2026; matérias e seus autores são independentes do Observatório.
+     Os dados podem corresponder a edições anteriores.</p>
+    <ul>
+     <li><a href="https://pickdrones.com/pt/drones-cadastrados-sisant-190-mil-outubro-2026/">PickDrones</a>: levantamento de outubro de 2026.</li>
+     <li><a href="https://revistav.com.br/cadastro-de-drones-acelera-e-setor-vai-ganhar-politica-nacional/">Revista V</a>: base consolidada em agosto de 2026.</li>
+     <li><a href="https://www.aplica.com.ar/post/brasil-sum%C3%B3-m%C3%A1s-de-4-000-drones-en-apenas-25-d%C3%ADas-y-supera-197-000-aeronaves-registradas">APLICA (Argentina)</a>: edição de 7 de dezembro.</li>
+     <li><a href="https://www.aplica.com.ar/post/brasil-apenas-el-31-2-de-los-drones-agr%C3%ADcolas-registrados-en-la-anac-figura-en-los-registros-del-m">APLICA (Argentina)</a>: cruzamento ANAC × MAPA de novembro.</li>
+     <li><a href="https://www.diarioagricola.com/noticias/agricultura/drones-fumigadores-regulacion/">Diario Agrícola (Chile)</a>: recorte agrícola de novembro.</li>
+    </ul>
+   </div>
+   <details id="historico">
+    <summary>Comparar totais de edições guardadas</summary>
+    <p class="mudo">Uma linha por arquivo publicado. Os totais são registros, não vendas.
+     Datas irregulares não representam meses equivalentes. A coluna Método permite identificar revisões metodológicas.</p>
+    {tabela(["Data da base", "Registros", "Em CPF", "Em CNPJ", "CNPJs", "Método"],
+       [[data_br(e), num(r["total"]), num(r["pf"]), num(r["pj"]), num(r["cnpjs"]), esc(m)] for e, (r, m) in HIST],
+       "Totais divulgados por edição, conforme os arquivos guardados.")}
+    <p><a href="csv/edicoes.csv" download>Baixar totais por edição (CSV)</a></p>
+   </details>
    <div class="dados-g">
     <div>
      <h3>Esta edição</h3>
@@ -1805,9 +2001,9 @@ _csv("resumo", ["indicador", "valor"], [
     ["aeronaves_cadastradas", T], ["aeronaves_em_cpf", RES["pf"]], ["aeronaves_em_cnpj", RES["pj"]],
     ["empresas_com_drone", RES["cnpjs"]], ["aeronaves_dji", dji["qtd"]], ["pct_dji", _pc(dji["qtd"] / T, 1)],
     ["aeronaves_ate_250g", ate250], ["pct_ate_250g", _pc(ate250 / T, 1)], ["aeronaves_250g_exatos", exatos250],
-    ["registros_no_arquivo_anac", META["registros"]]])
-_csv("serie-mensal", ["mes", "emissoes", "acumulado_no_periodo", "mes_parcial"],
-     [[s["mes"], s["novos"], s["acumulado"], "sim" if s.get("parcial") else "nao"] for s in serie])
+    ["registros_no_arquivo_anac", META["registros"]], ["registros_vencidos", RES["vencidos"]]])
+_csv("serie-mensal", ["mes", "emissoes", "acumulado_no_periodo", "mes_parcial", "qualidade_mes"],
+     [[s["mes"], s["novos"], s["acumulado"], "sim" if s.get("parcial") else "nao", status_mes(s)] for s in serie])
 _csv("vencimentos", ["mes", "cadastros_que_vencem"], [[v["mes"], v["qtd"]] for v in venc])
 _csv("empresas-por-uf", ["uf", "empresas", "pct_empresas", "frota", "frota_sem_shows_de_luz"],
      [[uf, n, _pc(n / total_emp), uf_frota.get(uf, 0), uf_limpa.get(uf, 0)] for uf, n in uf_emp])
@@ -1815,6 +2011,27 @@ _csv("modelos", ["modelo", "aeronaves", "pct_da_base"], [[m["modelo"].title(), m
 _csv("fabricantes", ["fabricante", "aeronaves", "pct_da_base"], [[f["marca"], f["qtd"], _pc(f["qtd"] / T)] for f in fabs])
 _csv("ramos", ["ramo_declarado", "aeronaves", "pct_da_base"], [[r, n, _pc(n / T)] for r, n in ramos])
 _csv("peso", ["faixa_de_peso", "aeronaves", "pct_da_base"], [[r, n, _pc(n / T)] for r, n in FAIXAS_PESO])
+_csv("edicoes", ["data_base_da_edicao", "registros_no_arquivo", "registros_em_cpf", "registros_em_cnpj", "cnpjs_com_cadastro", "versao_metodo"],
+     [[e, r["total"], r["pf"], r["pj"], r["cnpjs"], m] for e, (r, m) in HIST])
+if AG:
+    # Exporta apenas os agregados que a seção Agro já publica. Faixas de
+    # privacidade são preservadas; não usa os arquivos brutos nem microdados.
+    agro_m = AGRO["meta"]
+    agro_uf = ["uf", "area_plantada_ha", "drones_agricolas_anac_cnpj", "drones_cnpj_com_numero_no_mapa",
+               "pct_cnpj_com_numero_no_mapa", "operadores_mapa", "drones_listados_mapa", "ha_por_drone_mapa"]
+    _csv("agro-estados", agro_uf + ["arquivo_mapa_de", "pam_ano"],
+         [[str(u[k]).replace(".", ",") if k == "pct_cnpj_com_numero_no_mapa" and u.get(k) is not None else u.get(k)
+           for k in agro_uf] + [agro_m.get("mapa_arquivo_de"), agro_m.get("pam_ano")] for u in AGRO["uf"]])
+    mun = AGRO["municipios"]
+    linhas_mun = [
+        ["Sem sede de operador MAPA", x["municipio"], x["uf"], x["area_plantada_ha"],
+         x["empresas_drone_agricola_anac_sede"], 0, None]
+        for x in mun["maiores_sem_operador_mapa"]]
+    linhas_mun += [["Polo de operadores MAPA", x["municipio"], x["uf"], x["area_plantada_ha"],
+                    None, x["operadores_mapa"], x["drones_listados_mapa"]] for x in mun["polos_operadores_mapa"]]
+    _csv("agro-municipios", ["recorte", "municipio", "uf", "area_plantada_ha", "empresas_anac_sede",
+                             "operadores_mapa_sede", "drones_listados_mapa", "arquivo_mapa_de", "pam_ano"],
+         [ln + [agro_m.get("mapa_arquivo_de"), agro_m.get("pam_ano")] for ln in linhas_mun])
 print(f"csv: {len(CSVS)} planilhas em {DESTINO / 'csv'}")
 
 # ------------------------------------------------ resumo em texto (25/12/2026)
@@ -1827,7 +2044,7 @@ def _tab(cab, linhas):
 
 _llms = f"""# Observatório do Drone no Brasil
 
-> O Brasil tem {num(T)} drones cadastrados na ANAC, na base de {_data}: {num(_pf)} em nome de pessoa física e {num(_pj)} em nome de {num(_emp)} empresas. O número é o total de registros no arquivo SISANT da ANAC, incluídos {num(RES['vencidos'])} vencidos que ainda constam nele. Apuração semanal de Irlen Menezes, por contagem direta do arquivo público.
+> O arquivo SISANT da ANAC tem {num(T)} registros de drones, na base de {_data}: {num(_pf)} em nome de pessoa física e {num(_pj)} em nome de {num(_emp)} CNPJs. {LIMITES_TOTAL} Apuração de Irlen Menezes, por contagem direta do arquivo público.
 
 - Página: {CANONICA}
 - Base da ANAC: {_data}. Processada em {data_br(META['processado_em'][:10])}. Método {META.get('versao_metodo', '')}.
@@ -1840,9 +2057,9 @@ _llms = f"""# Observatório do Drone no Brasil
 
 ## Emissões por mês
 
-Emissão soma primeiro cadastro e renovação. A data é a validade menos 24 meses, porque a ANAC não publica a data do cadastro.
+Emissão estimada soma primeiro cadastro e renovação entre os registros presentes nesta edição. A data é a validade menos 24 meses, pois a ANAC não publica a data do cadastro. A borda inicial da janela e o mês corrente parcial não representam meses completos. Não é histórico integral nem medida de vendas.
 
-{_tab(["Mês", "Emissões"], [[rotulo_mes(s["mes"]) + (" (parcial)" if s.get("parcial") else ""), num(s["novos"])] for s in serie])}
+{_tab(["Mês", "Emissões estimadas"], [[rotulo_mes(s["mes"]) + (f" ({status_mes(s)})" if s["mes"] in parciais else ""), num(s["novos"])] for s in serie])}
 
 ## Modelos mais cadastrados
 
@@ -1858,8 +2075,8 @@ Emissão soma primeiro cadastro e renovação. A data é a validade menos 24 mes
 
 ## O que estes números não dizem
 
-- Não dizem quantas pessoas têm drone: o CPF vem mascarado, então a conta é de aeronaves.
-- Não dizem quantos drones foram vendidos nem quantos voam sem cadastro.
+- Não dizem quantas pessoas têm drone: o CPF vem mascarado, então a conta é de registros.
+- Não dizem quantas aeronaves únicas existem, quantos drones foram vendidos ou se estão efetivamente voando.
 - Não dizem onde o drone opera: o estado é o da sede da empresa.
 - Diferença de total entre duas bases é saldo, não quantidade de drones novos.
 

@@ -92,10 +92,10 @@ def _html_cartao(total, pf, pj, base, serie):
   <div>
    <p class="q">Quantos drones tem no Brasil?</p>
    <p class="n">{_num(total)}</p>
-   <p class="u">drones cadastrados na ANAC</p>
+   <p class="u">registros no cadastro da ANAC</p>
   </div>
   <div class="r">{_barras(serie)}
-   <span class="k">Emissões por mês · <b>pico {_rotulo_mes(pico['mes'])}</b></span>
+   <span class="k">Emissões estimadas · <b>pico {_rotulo_mes(pico['mes'])}</b></span>
   </div>
  </div>
  <div class="bot"><span>Base de {_data_br(base)} · {_num(pf)} em CPF · {_num(pj)} em CNPJ</span>
@@ -112,7 +112,7 @@ def _html_selo(total, base):
 .f{{font-family:"IBM Plex Mono",monospace;font-size:9.6px;color:#56606b;white-space:nowrap}}
 .f b{{color:#14181d;font-weight:500}}
 </style></head><body><div class="selo">
- <span class="k">Drones cadastrados no Brasil</span>
+ <span class="k">Registros de drones no Brasil</span>
  <span class="n">{_num(total)}</span>
  <span class="f">ANAC, base de {_data_br(base)} · <b>Observatório do Drone</b></span>
 </div></body></html>"""
@@ -151,5 +151,5 @@ if __name__ == "__main__":  # teste isolado: python obs_card.py
     import json
     d = json.loads((BASE / "obs-drone.json").read_text(encoding="utf-8"))
     r = d["resumo"]
-    serie = [s for s in d["serie"] if not s.get("parcial")]
+    serie = [s for s in d["serie"][1:] if not s.get("parcial")]
     print(gera(Path(tempfile.gettempdir()) / "obs-card-teste", r["total"], r["pf"], r["pj"], d["meta"]["data_base"], serie))
